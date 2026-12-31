@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Türkford Akademi: Aşk-ı Memnu</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="Турецкий по сериалам. Поставь сцену на паузу, и слово раскроется: корень, суффиксы и почему сказано именно так.">
+<link rel="icon" href="goz.png">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Yeseva+One&family=Onest:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="stil.css?v=4">
+</head>
+<body>
+<header class="tepe">
+  <img class="logo" src="turkford.png" width="465" height="212" alt="Türkford Akademi">
+  <h1 lang="tr">Aşk-ı Memnu</h1>
+  <p><b>«Запретная любовь», 1-я серия, 10-я минута.</b> Бехлюль узнал из газеты, что его бывшая, Пейкер, выходит замуж. Они встречаются на улице.</p>
+</header>
+<main class="ilk" id="ilk">
+  <section class="sol"><div class="salon">
+    <div class="film" id="film"><div class="ekran"><div id="video"></div><div class="cizgi" aria-hidden="true"><i id="ilerleme"></i></div></div></div>
+    <div class="kumanda">
+      <p class="kusur" id="kusur" role="alert" hidden></p>
+      <button class="ana" data-is="oynat" type="button" disabled>Смотреть сцену</button>
+      <button class="yan" data-is="bastan" type="button" hidden>Сначала</button>
+      <label class="anahtar"><input type="checkbox" id="oto"><i></i><span class="uzun">Пауза после каждой фразы</span><span class="kisa">По фразам</span></label>
+      <label class="anahtar"><input type="checkbox" id="yavas"><i></i><span>Медленно</span></label>
+    </div>
+    <nav class="serit" id="serit" aria-label="Слова сцены"></nav>
+  </div></section>
+  <section class="sag" id="sag">
+    <div class="canli" id="canli" aria-hidden="true"></div>
+    <div class="kagit" id="kagit" aria-live="polite"></div>
+  </section>
+  <div class="cubuk">
+    <button class="yuv" data-is="geri" type="button" aria-label="Предыдущее слово"></button>
+    <button class="ana" data-is="oynat" type="button" disabled>Смотреть сцену</button>
+    <button class="yuv" data-is="ileri" type="button" aria-label="Следующее слово"></button>
+  </div>
+</main>
+
+<section class="bant hece">
+  <h2>Один слог, и смысл другой</h2>
+  <div class="cift" id="cift">
+    <button type="button" data-w="görüşürüz" lang="tr"><span>gör</span><span class="fark">üş</span><span>ür</span><span>üz</span></button>
+    <p><b>«Увидимся».</b> Пейкер прощается. -&#8288;üş значит «друг друга»: увидеть друг друга, встретиться.</p>
+    <button type="button" data-w="görürüz" lang="tr"><span>gör</span><span class="bosluk" aria-hidden="true"></span><span>ür</span><span>üz</span></button>
+    <p><b>«Посмотрим!»</b> Бехлюль бросает вызов. Без -&#8288;üş остаётся просто «мы увидим».</p>
+  </div>
+</section>
+
+<section class="bant kaynak">
+  <h2>Видел сам или узнал от других?</h2>
+  <div class="ikili">
+    <div><button type="button" data-w="okudum" lang="tr">oku<em>du</em>m</button><p><b>-&#8288;du.</b> Газету он держал в руках. Он уверен, спорить не о чем.</p></div>
+    <div><button type="button" data-w="evleniyormuşsun" lang="tr">evleniyor<em>muş</em>sun</button><p><b>-&#8288;muş.</b> О свадьбе он узнал не от неё. По-русски для этого нужно отдельное слово: «говорят», «оказывается». Турецкому хватает одного слога.</p></div>
+  </div>
+</section>
+
+<section class="bant oyun" id="oyun">
+  <h2>Собери слово</h2>
+  <div id="oyunIc"></div>
+</section>
+
+<footer>
+  <p>Видео воспроизводит YouTube с <a href="https://www.youtube.com/watch?v=qbWtPFMgRk8&t=602s" target="_blank" rel="noopener">официального канала Aşk-ı Memnu</a>. Права на сериал принадлежат его правообладателям, Türkford Akademi с ними не связана. Объяснения подготовлены для Türkford Akademi.</p>
+  <p>При просмотре действуют <a href="https://www.youtube.com/t/terms" target="_blank" rel="noopener">Условия использования YouTube</a> и <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Политика конфиденциальности Google</a>.</p>
+</footer>
+<script src="sahne.js?v=4"></script>
+<script src="uygulama.js?v=4"></script>
+<script src="https://www.youtube.com/iframe_api" async></script>
+</body>
+</html>
