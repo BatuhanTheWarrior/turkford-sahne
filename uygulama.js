@@ -13,7 +13,10 @@ let i = S.ilk;            // gösterilen kelime; -1: henüz kelime söylenmedi
 let kaldi = S.bas;        // sahnenin kaldığı saniye; tek kelime dinlemek bunu değiştirmez
 let dinleme = null;       // [başlangıç, bitiş]: yalnız bu aralık çalınıyor
 let durdugu = null, durak = -1; // "по фразам": en son hangi cümlede durduk, hangi kelimeyi açacağız
-let atla = false, saat = 0;
+let atla = false, saat = 0, disarida = false;
+const ss = t => Math.floor(t / 60) + ':' + String(Math.floor(t % 60)).padStart(2, '0'), ARALIK = ss(S.bas) + '–' + ss(S.son);
+// sahnenin dışı: 0 reklam ya da yükleme demek, onu sayma
+const disi = t => t > 1 && (t < S.bas - 2 || t > S.son + 1.5);
 
 const h = (ad, oz, ...c) => {
   const e = document.createElement(ad);
@@ -36,10 +39,16 @@ function buyuk(k, renkli) {
 }
 
 function cizCanli() {
-  const ipucu = h('p', { class: 'ipucu' }, dar.matches ? 'Незнакомое слово? Жми на паузу внизу.' : 'Пробел: пауза. Стрелки: другое слово.');
-  if (i < 0) { $('canli').replaceChildren(h('p', { class: 'dinliyoruz' }, 'Слушай. Незнакомое слово? Жми на паузу.'), dar.matches ? '' : ipucu); return }
+  $('canli').setAttribute('aria-hidden', String(!disarida));
+  if (disarida) {
+    $('canli').replaceChildren(h('p', { class: 'dinliyoruz' }, 'Здесь объяснений нет.'), h('p', { class: 'ceviri' }, `Они есть только для отрывка ${ARALIK}.`), h('button', { class: 'tus', type: 'button', onclick: bastan }, 'Вернуться к отрывку'));
+    return;
+  }
+  const durdur = h('p', { class: 'durdur' }, h('i', {}), 'Поставь на паузу, чтобы прочитать объяснение');
+  const ipucu = dar.matches ? '' : h('p', { class: 'ipucu' }, 'Пробел: пауза. Стрелки: другое слово.');
+  if (i < 0) { $('canli').replaceChildren(h('p', { class: 'dinliyoruz' }, 'Слушай. Слова сцены появятся здесь.'), durdur, ipucu); return }
   const k = K[i];
-  $('canli').replaceChildren(h('div', { class: 'ust' }, h('p', { class: 'kim' }, k.kim)), buyuk(k, false), h('p', { class: 'ceviri' }, k.ru), ipucu);
+  $('canli').replaceChildren(h('div', { class: 'ust' }, h('p', { class: 'kim' }, k.kim)), buyuk(k, false), h('p', { class: 'ceviri' }, k.ru), durdur, ipucu);
 }
 function cizKagit(oynat) {
   const k = K[i], kelime = buyuk(k, true), satirlar = h('div', { class: 'satirlar' }), o = k.kim === 'Пейкер' ? 'она' : 'он', grup = cumle(i)[1];
@@ -77,12 +86,10 @@ function cizKagit(oynat) {
   alt.forEach((e, n) => e.animate([{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'none' }], { duration: 380, delay: 340 + k.p.length * 110 + n * 35, easing: 'ease-out', fill: 'backwards' }));
 }
 function cizSerit() {
-  let son = '';
-  $('serit').replaceChildren(...K.flatMap((k, n) => {
-    const e = [h('button', { type: 'button', lang: 'tr', onclick: () => sec(n) }, k.w)];
-    if (k.kim !== son) { son = k.kim; e.unshift(h('small', {}, k.kim)) }
-    return e;
-  }));
+  // senaryo gibi: her konuşma kendi satırında, solda konuşanın adı
+  const turlar = [];
+  K.forEach((k, n) => { if (turlar.at(-1)?.kim !== k.kim) turlar.push({ kim: k.kim, k: [] }); turlar.at(-1).k.push(n) });
+  $('serit').replaceChildren(...turlar.map(t => h('div', { class: 'tur' }, h('small', {}, t.kim), h('div', {}, t.k.map(n => h('button', { type: 'button', lang: 'tr', onclick: () => sec(n) }, K[n].w))))));
 }
 const isaretle = () => $('serit').querySelectorAll('button').forEach((x, n) => x.setAttribute('aria-current', n === i));
 function dugme() {
@@ -106,7 +113,7 @@ function kapat() { cizCanli(); $('ilk').classList.remove('durdu'); isaretle() }
 function sec(n) {
   if (n < 0 || n >= K.length) return;
   const ayniCumle = !oynuyor && i >= 0 && cumle(n) === cumle(i);
-  i = n; dinleme = null; bitti = false;
+  i = n; dinleme = null; bitti = false; disarida = false;
   if (!ayniCumle) { // başka cümle: video da o ana gitsin
     kaldi = K[cumle(n)[1][0]].dinle[0]; durdugu = null; ilerlet(kaldi);
     if (basladi) { if (oynuyor) { atla = true; pl.pauseVideo() } pl.seekTo(kaldi, true) }
@@ -122,7 +129,7 @@ function dinle() {
 function oynat() {
   if (!hazir) return;
   if (oynuyor && !dinleme) { pl.pauseVideo(); return }
-  dinleme = null;
+  dinleme = null; disarida = false;
   if (bitti || kaldi >= S.son - .4) { kaldi = S.bas; bitti = false; durdugu = null }
   if (kaldi < K[0].t) i = -1;
   if (!basladi || Math.abs((pl.getCurrentTime?.() || 0) - kaldi) > .35) pl.seekTo(kaldi, true);
@@ -130,15 +137,18 @@ function oynat() {
   pl.playVideo(); kapat(); dugme();
   if (dar.matches) kaydir($('film'));
 }
-function bastan() { kaldi = S.bas; bitti = false; durdugu = null; dinleme = null; if (oynuyor) { pl.seekTo(kaldi, true); i = -1; kapat() } else oynat() }
+function bastan() { disarida = false; kaldi = S.bas; bitti = false; durdugu = null; dinleme = null; if (oynuyor) { pl.seekTo(kaldi, true); i = -1; kapat() } else oynat() }
 const ilerlet = t => { $('ilerleme').style.width = Math.max(0, Math.min(1, (t - S.bas) / (S.son - S.bas))) * 100 + '%' };
 
 function tik() {
   const t = pl.getCurrentTime?.() || 0;
-  if (!oynuyor || t < S.bas - 2) return; // reklam ya da yükleme
+  if (!oynuyor || t <= 1) return; // reklam ya da yükleme
   if (dinleme) { if (t >= dinleme[1]) pl.pauseVideo(); return }
+  const d = disi(t);
+  if (d !== disarida) { disarida = d; kapat() }
+  if (disarida) return;
   kaldi = t; ilerlet(t);
-  if (t >= S.son) { bitti = true; pl.pauseVideo(); return }
+  if (t >= S.son && !bitti) { bitti = true; pl.pauseVideo(); return }
   if (ayar.oto) {
     const c = C.find(c => t >= c[0] && t < c[0] + .9);
     if (c && c !== durdugu) { durdugu = c; durak = c[1][0]; if (c === C.at(-1)) bitti = true; pl.pauseVideo(); return }
@@ -154,8 +164,10 @@ function durumDegisti({ data }) {
   }
   if (data === 2 || data === 0) {
     oynuyor = false; clearInterval(saat);
+    if (!dinleme && !atla) disarida = disi(pl.getCurrentTime?.() || 0);
     if (dinleme) { dinleme = null; pl.seekTo(kaldi, true) } // tek kelime dinlendi: sahne kaldığı yere dönsün
     else if (atla) atla = false;
+    else if (disarida) kapat();
     else { if (durak >= 0) { i = durak; durak = -1 } ac() }
   }
   dugme();
@@ -220,6 +232,11 @@ $('kagit').addEventListener('touchstart', e => { bx = e.touches[0].clientX; by =
 $('kagit').addEventListener('touchend', e => { const dx = e.changedTouches[0].clientX - bx, dy = e.changedTouches[0].clientY - by; if (Math.abs(dx) > 60 && Math.abs(dy) < 45) sec(i + (dx < 0 ? 1 : -1)) }, { passive: true });
 // YouTube kuralı: oynatıcı görünmüyorken çalmaya devam etmesin
 new IntersectionObserver(([g]) => { if (oynuyor && g.intersectionRatio < .5) pl.pauseVideo() }, { threshold: [0, .25, .5, .75] }).observe($('film'));
+// sol sütun ekrandan uzunsa, kaydırınca alt kısmı da görünsün
+const salon = document.querySelector('.salon');
+const yapistir = () => { salon.style.top = Math.min(0, innerHeight - salon.offsetHeight) + 'px' };
+new ResizeObserver(yapistir).observe(salon); addEventListener('resize', yapistir);
+$('aralik').textContent = ARALIK;
 let gec = 0;
 addEventListener('resize', () => { clearTimeout(gec); gec = setTimeout(() => { $('ilk').classList.contains('durdu') ? cizKagit(false) : cizCanli(); cizOyun() }, 120) });
 
