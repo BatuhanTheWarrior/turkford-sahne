@@ -28,6 +28,8 @@ const h = (ad, oz, ...c) => {
 const cizim = d => { const t = document.createElement('template'); t.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`; return t.content.firstChild };
 const SES = 'M4 9.500v5h3.500L12 19V5L7.500 9.500zM15.500 9a4 4 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11', SOL = 'M14.500 5.500L8 12l6.500 6.500', SAG = 'M9.500 5.500L16 12l-6.500 6.500';
 
+window.TF = { h, sakin, dar, cizim, SES, SOL, SAG }; // ödev bölümü (odev.js) de kullanıyor
+
 // ---- büyük kelime: sütuna tam sığan punto
 const olcek = document.createElement('canvas').getContext('2d');
 function sigdir(metin, en, enBuyuk) { olcek.font = '100px "Yeseva One"'; return Math.max(28, Math.min(enBuyuk, en / olcek.measureText(metin).width * 97)) }
@@ -194,7 +196,7 @@ function yeniSoru() {
 function cizOyun(mesaj, titre) {
   const ic = $('oyunIc'), k = Q[q];
   if (!k) {
-    ic.replaceChildren(h('p', { class: 'soru' }, `Готово: все ${Q.length} слов собраны.`), h('div', { class: 'oyunDugme' }, h('button', { type: 'button', onclick: () => { q = 0; yeniSoru() } }, 'Собрать ещё раз'), h('button', { type: 'button', onclick: () => kaydir($('ilk')) }, 'Вернуться к сцене')));
+    ic.replaceChildren(h('p', { class: 'soru' }, `Готово: все ${Q.length} слов собраны.`), h('div', { class: 'oyunDugme' }, h('button', { type: 'button', onclick: () => kaydir($('odev')) }, 'К домашнему заданию'), h('button', { type: 'button', onclick: () => { q = 0; yeniSoru() } }, 'Собрать ещё раз')));
     return;
   }
   const tamam = birlesik() === k.w, boy = sigdir(k.w, Math.min(ic.clientWidth, 1100) * .9, dar.matches ? 64 : 92);
@@ -223,9 +225,10 @@ for (const [id, ad] of [['oto', 'oto'], ['yavas', 'yavas']]) { $(id).checked = a
 for (const b of hepsi('[data-w]')) b.onclick = () => { sec(K.findIndex(k => k.w === b.dataset.w)); kaydir($('ilk')) };
 addEventListener('keydown', e => {
   if (e.ctrlKey || e.metaKey || e.altKey) return;
-  const dugmede = e.target.closest?.('button,a,input,label'), ok = e.key === 'ArrowLeft' || e.key === 'ArrowRight';
-  if (e.key === ' ' && !dugmede && scrollY < $('ilk').offsetHeight) { e.preventDefault(); oynat() }
-  if (ok && !e.target.closest?.('input')) sec(i + (e.key === 'ArrowRight' ? 1 : -1));
+  // yalnız sahne ekrandayken: aşağıda ödev yazarken ok tuşları sahneye gitmesin
+  if (e.target.closest?.('input,textarea,select') || $('ilk').getBoundingClientRect().bottom < innerHeight * .4) return;
+  if (e.key === ' ' && !e.target.closest?.('button,a,label')) { e.preventDefault(); oynat() }
+  if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') sec(i + (e.key === 'ArrowRight' ? 1 : -1));
 });
 let bx = 0, by = 0;
 $('kagit').addEventListener('touchstart', e => { bx = e.touches[0].clientX; by = e.touches[0].clientY }, { passive: true });
