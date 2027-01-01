@@ -8,7 +8,15 @@ const depo = f => { for (const d of ['localStorage', 'sessionStorage']) try { co
 async function ac(ham) {
   const k = await crypto.subtle.importKey('raw', ham, 'AES-GCM', false, ['decrypt']);
   const html = new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64(P.iv) }, k, b64(P.veri)));
-  document.open(); document.write(html); document.close();
+  // tarayıcı bu sayfayı okumayı bitirmeden yazılırsa içerik şifre sayfasının İÇİNE eklenir; önce bitmesini bekle
+  if (document.readyState === 'loading') await new Promise(r => document.addEventListener('DOMContentLoaded', r, { once: true }));
+  await new Promise(r => setTimeout(r));
+  document.open();
+  if (document.documentElement) { // yine de temizlenmediyse tam yüklenince bir daha
+    if (document.readyState !== 'complete') await new Promise(r => addEventListener('load', r, { once: true }));
+    await new Promise(r => setTimeout(r)); document.open();
+  }
+  document.write(html); document.close();
 }
 const duzelt = s => s.trim().toLowerCase().replace(/[\s_–—-]+/g, '-'); // büyük harf ya da boşlukla yazılsa da olsun
 async function anahtar(s) {
