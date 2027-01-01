@@ -1,71 +1,28 @@
 'use strict';
-// Домашнее задание: okulun derslerindeki 15 alıştırma türünden birer tane, sahnenin kelimeleriyle.
+// Домашнее задание: okulun derslerindeki alıştırma türleriyle, sahnenin kelimelerinden.
 // Görünüş ve davranış Edvibe'deki ders sayfası gibidir (ölçüler odev.css'te). Kod, çizimler ve sorular bize ait.
 // Cevaplar yalnız bu sekmede durur. "Отправить на проверку" şimdilik yalnız akışı gösterir: hiçbir yere veri gitmez.
 (() => {
 const { h, sakin } = window.TF, $ = i => document.getElementById(i);
 const HAK = 3; // üçüncü yanlıştan sonra doğru cevap açılır
 
-// bas: kırmızı|siyah başlık. k: maddeler (w: doğru cevap, ac: açıklama, ip: yanlışta ipucu). tek: tek deneme hakkı. kur: kuratör bakar
-const RES = {
-  gazete: { c: 'gazete', alt: 'газета', w: 'gazete', ac: 'Gazete значит «газета».' },
-  ev: { c: 'ev', alt: 'дом', w: 'ev', ac: 'Ev значит «дом». Отсюда и evlenmek: жениться, выйти замуж.' },
-  adam: { c: 'adam', alt: 'мужчина', w: 'adam', ac: 'Adam значит «мужчина».' },
-  evlilik: { c: 'evlilik', alt: 'обручальные кольца', w: 'evlilik', ac: 'Evlilik значит «брак». В начале слова тот же ev.' }
-};
-const BOL = [
-  { ad: '💡 Лексика', al: [
-    { tur: 'resim', bas: 'Соединить| слова с картинками', banka: ['evlilik', 'gazete', 'adam', 'ev'], ip: 'Это слово к другой картинке.', k: [RES.gazete, RES.ev, RES.adam, RES.evlilik] },
-    { tur: 'yazResim', bas: 'Подписать| картинки по памяти', ip: 'Посмотри, как это слово написано в первом задании.', k: [RES.ev, RES.evlilik, RES.gazete, RES.adam] },
-    { tur: 'secResim', bas: 'Выбрать| глагол к каждой картинке', l: ['evlenmek', 'okumak', 'tanışmak', 'unutmak'], ip: 'Это глагол к другой картинке.', k: [
-      { c: 'okumak', alt: 'человек читает газету', w: 'okumak', ac: 'Okumak значит «читать». Отсюда okudum: я прочитал.' },
-      { c: 'tanismak', alt: 'двое пожимают друг другу руки', w: 'tanışmak', ac: 'Tanımak значит «знать», а -ş добавляет «друг друга»: знакомиться.' },
-      { c: 'evlenmek', alt: 'жених и невеста', w: 'evlenmek', ac: 'Ev «дом» и -len: обзавестись домом, то есть жениться или выйти замуж.' },
-      { c: 'unutmak', alt: 'человек не может вспомнить', w: 'unutmak', ac: 'Unutmak значит «забыть». Отсюда unutmuşsun: оказывается, ты забыл.' }] },
-    { tur: 'cift', bas: 'Соединить| слова с переводом', sag: [2, 0, 3, 1], ip: 'Это перевод другого слова.', k: [
-      { s: 'görüşürüz', w: 'увидимся', ac: '-üş значит «друг друга»: увидим друг друга.' },
-      { s: 'görürüz', w: 'посмотрим', ac: 'Без -üş остаётся просто «мы увидим».' },
-      { s: 'çoktan', w: 'давно уже', ac: 'Çok значит «много», а -tan показывает, с каких пор.' },
-      { s: 'acelem var', w: 'я спешу', ac: 'Дословно «моя спешка есть».' }] },
-    { tur: 'harf', bas: 'Составить| слова из букв', k: [
-      { ru: 'давно уже', w: 'çoktan', s: [3, 0, 5, 2, 4, 1], ac: 'Çok значит «много», а -tan показывает, с каких пор.', ip: 'Слово начинается с çok, «много».' },
-      { ru: 'посмотрим', w: 'görürüz', s: [4, 6, 1, 0, 5, 2, 3], ac: 'Gör «видеть», -ür «когда-нибудь», -üz «мы».', ip: 'Слово начинается с gör, «видеть».' },
-      { ru: 'если захочешь', w: 'istersen', s: [7, 2, 0, 5, 3, 4, 6, 1], ac: 'İste «хотеть», -r, -se «если», -n «ты».', ip: 'Слово начинается с iste, «хотеть».' }] }] },
-  { ad: '📝 Грамматика', al: [
-    { tur: 'bosluk', bas: 'Заполнить| пропуски словами из рамочки', banka: ['adama', 'istersen', 'gazetede', 'istedin', 'adamla'], k: [
-      { on: 'Bu haberi ', w: 'gazetede', son: ' okudum.', ru: 'Эту новость я прочитал в газете.', ac: '-de отвечает на вопрос «где?».', ip: 'Где прочитал? Нужно слово с -de.' },
-      { on: 'Dün o ', w: 'adamla', son: ' konuştum.', ru: 'Вчера я говорил с тем мужчиной.', ac: '-la отвечает на вопрос «с кем?».', ip: 'С кем говорил? Нужно слово с -la.' },
-      { on: 'Sen ', w: 'istersen', son: ' ben de gelirim.', ru: 'Если захочешь, я тоже приду.', ac: '-se значит «если».', ip: 'Нужно «если», это слово с -se.' }] },
-    { tur: 'yaz', bas: 'Дописать| частицу mı, mi, mu или mü', k: [
-      { on: 'Kahve hazır ', w: 'mı', ru: 'Кофе готов?', ac: 'После ı идёт mı.', ip: 'Какая гласная последняя в слове hazır?' },
-      { on: 'Peyker evli ', w: 'mi', ru: 'Пейкер замужем?', ac: 'После i идёт mi.', ip: 'Какая гласная последняя в слове evli?' },
-      { on: 'Bu doğru ', w: 'mu', ru: 'Это правда?', ac: 'После u идёт mu.', ip: 'Какая гласная последняя в слове doğru?' },
-      { on: 'Haberi gördün ', w: 'mü', ru: 'Ты видел эту новость?', ac: 'После ü идёт mü.', ip: 'Какая гласная последняя в слове gördün?' }] },
-    { tur: 'liste', bas: 'Выбрать| подходящую форму', metin: [['Merhaba Elif! Dün Ayşe’yle konuştum, yeni bir iş ', 0, '.'], ['Tebrikler! Cumartesi kahve içelim mi?'], ['On ikide kafede ', 1, '. ', 2, '!']],
-      ru: 'Привет, Элиф! Вчера мы болтали с Айше: оказывается, ты нашла новую работу. Поздравляю! Выпьем кофе в субботу? В двенадцать я буду в кафе. Увидимся!', k: [
-      { l: ['bulmuşum', 'bulmuşsun', 'bulmuş'], w: 'bulmuşsun', ac: '-muş: рассказала Айше, -sun: ты.', ip: 'Мы пишем самой Элиф, значит «ты».' },
-      { l: ['olacağım', 'olacaksın', 'olacak'], w: 'olacağım', ac: '-ım значит «я», а k между гласными стала ğ.', ip: 'В кафе буду я, а не ты и не он.' },
-      { l: ['Görürüz', 'Görüşürüz'], w: 'Görüşürüz', ac: '-üş значит «друг друга»: увидимся.', ip: 'Нужно «увидимся», то есть увидим друг друга.' }] },
-    { tur: 'kolon', bas: 'Распределить| глаголы по колонкам', tek: true, kolon: ['-di: видел сам', '-miş: узнал от других'], banka: [3, 0, 5, 2, 4, 1], k: [
-      { w: 'okudum', g: 0, ac: 'Я прочитал: сам держал газету в руках.' }, { w: 'gördüm', g: 0, ac: 'Я увидел: видел своими глазами.' }, { w: 'geldi', g: 0, ac: 'Он пришёл: я это видел.' },
-      { w: 'evlenmiş', g: 1, ac: 'Говорят, он женился: мне рассказали.' }, { w: 'gitmiş', g: 1, ac: 'Оказывается, он ушёл: я узнал об этом позже.' }, { w: 'unutmuşsun', g: 1, ac: 'Оказывается, ты забыл: я это только что понял.' }] },
-    { tur: 'cumle', bas: 'Составить| предложения из слов', k: [
-      { w: ['ben', 'o', 'adamla', 'çoktan', 'tanıştım'], da: ['o adamla ben çoktan tanıştım', 'ben çoktan o adamla tanıştım'], s: [2, 4, 0, 3, 1], ru: 'Я уже давно познакомился с тем мужчиной.', ac: 'Глагол стоит в конце, как почти всегда в турецком.', ip: 'Глагол стоит последним, а o прямо перед adamla.' },
-      { w: ['istersen', 'akşam', 'seni', 'ararım'], da: ['akşam istersen seni ararım', 'istersen seni akşam ararım'], s: [1, 3, 0, 2], ru: 'Если захочешь, вечером я тебе позвоню.', ac: '-se значит «если», глагол снова в конце.', ip: 'Начни с «если захочешь», а глагол поставь в конец.' }] }] },
-  { ad: '💬 Сцена и речь', al: [
-    { tur: 'dogru', bas: 'Отметить,| верно или неверно', tek: true, k: [
-      { s: 'Бехлюль узнал о свадьбе от самой Пейкер.', d: 1, ac: 'Он прочитал о ней в газете.' },
-      { s: 'Суффикс -miş может показать: я узнал это от других.', d: 0, ac: 'Поэтому evleniyormuşsun и значит «говорят, ты выходишь замуж».' },
-      { s: 'Görüşürüz и görürüz значат одно и то же.', d: 1, ac: 'Görüşürüz значит «увидимся», а görürüz «посмотрим».' }] },
-    { tur: 'test', bas: 'Ответить| на вопросы по сцене', k: [
-      { s: 'Behlül haberi nereden öğrendi?', l: ['Peyker’den', 'Gazeteden', 'Televizyondan'], d: 1 },
-      { s: 'Behlül ve Peyker nerede konuşuyor?', l: ['Sokakta', 'Evde', 'Kafede'], d: 0 },
-      { s: 'Peyker neden gitmek istiyor?', l: ['Hasta', 'Üşüyor', 'Acelesi var'], d: 2 }] },
-    { tur: 'sira', bas: 'Расположить| события сцены по порядку', dizi: [2, 4, 0, 3, 1], k: [{ l: ['Бехлюль узнаёт о свадьбе из газеты', 'Он встречает Пейкер и спрашивает, правда ли это', 'Пейкер говорит, что спешит', 'Она отвечает, что он давно в прошлом', 'Бехлюль обещает быть рядом'] }] },
-    { tur: 'metin', bas: 'Написать| сообщение другу', kur: true, ne: 'Твой друг женится, но сам тебе об этом не сказал. Напиши ему одно или два предложения по-турецки. Используй -miş.' },
-    { tur: 'konus', bas: 'Прочитать| вслух и записать голос', kur: true, w: ['görüşürüz', 'görürüz', 'evleniyormuşsun'], sure: 30 }] }
-];
-const A = BOL.flatMap((b, s) => b.al.map((g, n) => ({ ...g, s, no: `1.${n + 1}` }))), SON = BOL.length, KONUS = A.length - 1;
+// Alıştırmalar veri/<dizi>.js dosyasındaki ODEV_VERI'den gelir. bas: kırmızı|siyah başlık. k: maddeler (w: doğru cevap, ac: açıklama, ip: yanlışta ipucu). tek: tek deneme hakkı. kur: kuratör bakar
+const BOL = window.ODEV_VERI, S = window.SAHNE;
+// Taşların sırası veride yoksa burada karılır; her açılışta aynı sıra çıksın diye tohumlu
+function karis(n, t) {
+  const a = [...Array(n).keys()]; let s = t * 7919 + 101;
+  do for (let i = n - 1; i > 0; i--) { s = s * 16807 % 2147483647; const j = s % (i + 1); [a[i], a[j]] = [a[j], a[i]] } while (n > 1 && a.every((x, i) => x === i));
+  return a;
+}
+BOL.forEach((b, x) => b.al.forEach((g, y) => {
+  const t = x * 10 + y + S.video.charCodeAt(1);
+  if (g.tur === 'cift') g.sag ||= karis(g.k.length, t);
+  if (g.tur === 'kolon') g.banka ||= karis(g.k.length, t);
+  if (g.tur === 'sira') g.dizi ||= karis(g.k[0].l.length, t);
+  if (g.tur === 'bosluk' && !g.banka) { const l = [...g.k.map(k => k.w), ...g.fazla]; g.banka = karis(l.length, t).map(i => l[i]) }
+  if (g.tur === 'harf' || g.tur === 'cumle') g.k.forEach((k, i) => { k.s ||= karis(k.w.length, t + i * 3); k.da ||= [] });
+}));
+const A = BOL.flatMap((b, s) => b.al.map((g, n) => ({ ...g, s, no: `1.${n + 1}` }))), SON = BOL.length, KONUS = A.findIndex(g => g.tur === 'konus');
 window.ODEV = A; // denetim betiği okusun
 
 // ---- çizimler: hepsi bizim
@@ -95,7 +52,7 @@ const IKON = {
 const ikon = ad => sablon(`<svg class="ik" viewBox="0 0 ${IKON[ad][0]}" aria-hidden="true">${IKON[ad][1]}</svg>`);
 
 // ---- kayıt: sayfa yenilenince cevaplar durur, sekme kapanınca silinir
-const KAYIT = 'turkford-odev2';
+const KAYIT = 'turkford-odev-' + S.video;
 const bos = () => ({ s: 0, gitti: false, t: A.map(g => ({ iz: [], sec: g.sag ? [...g.sag] : g.tur === 'sira' ? [...g.dizi] : [], son: [], v: '', sn: 0 })) });
 let D = bos();
 try { const s = JSON.parse(sessionStorage.getItem(KAYIT)); if (s?.t?.length === A.length) { D = s; D.t[KONUS].v = sessionStorage.getItem(KAYIT + '-ses') || '' } } catch { }
@@ -206,7 +163,7 @@ const CIZ = {
   bosluk: (g, t, a) => [banka(g.banka.map(w => tas(a, w, g.k.some((k, i) => k.w === w && bitik(a, i)) || tamam(a) ? { disabled: true, 'data-tas': null } : {}))),
     ...g.k.map((k, i) => { const b = bitik(a, i); return h('p', { class: 'sat' }, h('span', { lang: 'tr' }, k.on, h('span', { class: 'bag' }, h('button', { class: 'kutu' + yesil(a, i) + isaret(a, i), type: 'button', 'data-od': 'y' + i, disabled: b || D.gitti, 'aria-label': `Пропуск ${i + 1}` + (b ? ': ' + k.w : ''), ...yer(a, i) }, b && h('span', { 'data-tas': k.w }, k.w)), iz(a, i)), k.son), h('i', { class: 'cev' }, `(${k.ru})`)) })],
   yaz: (g, t, a) => g.k.map((k, i) => CIZ.yazMadde(a, i)),
-  yazMadde: (a, i) => { const k = A[a].k[i]; return h('p', { class: 'sat', 'data-madde': i }, h('span', { lang: 'tr' }, k.on, h('span', { class: 'bag' }, girdi(a, i, `Частица, предложение ${i + 1}`), iz(a, i)), '?'), h('i', { class: 'cev' }, `(${k.ru})`)) },
+  yazMadde: (a, i) => { const k = A[a].k[i]; return h('p', { class: 'sat', 'data-madde': i }, h('span', { lang: 'tr' }, k.on, h('span', { class: 'bag' + (/\s$/.test(k.on) ? '' : ' ic1') + (/^[a-zçğıöşü]/.test(k.son ?? '?') ? ' ic2' : '') }, girdi(a, i, `Пропуск ${i + 1}`), iz(a, i)), k.son ?? '?'), h('i', { class: 'cev' }, `(${k.ru})`)) },
   liste: (g, t, a) => [...g.metin.map(s => h('p', { class: 'sat', lang: 'tr' }, s.map(x => typeof x === 'string' ? x : h('span', { class: 'bag' }, secKutu(a, x, g.k[x].l, `Пропуск ${x + 1}`), iz(a, x))))), h('p', { class: 'sat' }, h('i', { class: 'cev tam' }, g.ru))],
   kolon: (g, t, a) => [banka(g.banka.map(i => tas(a, g.k[i].w, bitik(a, i) ? { disabled: true, 'data-tas': null } : {}))),
     h('div', { class: 'kolonlar' }, g.kolon.map((ad, c) => { const b = g.k.map((k, i) => i).filter(i => g.k[i].g === c && bitik(a, i));
@@ -293,7 +250,7 @@ function git(s) {
 function bitir() {
   const oto = A.map((g, a) => a).filter(a => A[a].k), top = oto.reduce((x, a) => x + A[a].k.length, 0), puan = oto.reduce((x, a) => x + A[a].k.filter((_, i) => dogru(a, i)).length, 0), eksik = A.map((g, a) => a).filter(a => !tamam(a));
   const demo = h('p', { class: 'demo' }, h('b', {}, 'Это демонстрация.'), D.gitti ? ' Урок никуда не ушёл, ответы остались на этом устройстве.' : ' Урок никуда не отправляется, ответы остаются на этом устройстве.');
-  return [h('div', { class: 'bt' }, h('p', { class: 'dersAd', lang: 'tr' }, 'Aşk-ı Memnu'),
+  return [h('div', { class: 'bt' }, h('p', { class: 'dersAd', lang: 'tr' }, S.ad),
     h('div', { class: 'durum2' + (D.gitti ? ' bekliyor' : ''), role: 'status' }, h('p', { class: 'db' }, D.gitti ? 'Урок ожидает проверки' : 'Урок не завершён'), h('p', {}, D.gitti ? 'Урок отправлен куратору. Когда он закончит проверку, придёт уведомление.' : 'Завершить урок и отправить его куратору на проверку?'),
       !D.gitti && dugme('Отправить на проверку', { id: 'odevGonder', class: 'dg buyuk', onclick: () => { D.gitti = true; kaydet(); ciz(); $('odevBaslik').focus({ preventScroll: true }) } }), demo),
     h('div', { class: 'ist' }, h('p', { class: 'ib' }, 'Статистика ученика'), h('div', { class: 'ip' }, h('span', { 'aria-hidden': 'true' }, '💪'), h('div', {}, h('p', {}, 'Общий балл'), h('p', { class: 'puan' }, String(puan), h('small', {}, ` / ${top}`)))), h('div', { class: 'cub' }, h('i', { style: `width:${puan / top * 100}%` })), h('p', { class: 'kr' }, 'Письменный ответ и запись голоса оценит куратор.')),

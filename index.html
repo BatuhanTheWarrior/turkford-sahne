@@ -3,86 +3,150 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Türkford Akademi: Aşk-ı Memnu</title>
+<title>Türkford Akademi: турецкий по сериалам</title>
 <meta name="robots" content="noindex">
-<meta name="description" content="Турецкий по сериалам. Поставь сцену на паузу, и слово раскроется: корень, суффиксы и почему сказано именно так.">
+<meta name="description" content="12 турецких сериалов и фильмов. Поставь сцену на паузу, и слово раскроется: корень, суффиксы и почему сказано именно так.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Türkford Akademi: турецкий по сериалам">
+<meta property="og:description" content="12 турецких сериалов и фильмов. Поставь сцену на паузу, и слово раскроется: корень, суффиксы и почему сказано именно так.">
+<meta property="og:image" content="https://batuhanthewarrior.github.io/turkford-sahne/og/ana.png">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="goz.png">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Yeseva+One&family=Onest:wght@400..700&family=Commissioner:slnt,wght@-12..0,400..600&family=Ubuntu:ital,wght@0,400;0,500;0,700;1,400&display=swap">
-<link rel="stylesheet" href="stil.css?v=7">
-<link rel="stylesheet" href="odev.css?v=7">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:ital,wght@0,400..900;1,400..600&display=swap">
+<link rel="stylesheet" href="stil.css?v=8">
 </head>
-<body>
-<header class="tepe">
-  <img class="logo" src="turkford.png" width="465" height="212" alt="Türkford Akademi">
-  <h1 lang="tr">Aşk-ı Memnu</h1>
-  <p><b>«Запретная любовь», 1-я серия.</b> Бехлюль узнал из газеты, что его бывшая, Пейкер, выходит замуж. Они встречаются на улице.</p>
-</header>
-<p class="not"><i aria-hidden="true"></i><span>Чтобы прочитать объяснение, поставь сцену на паузу или нажми на слово. Потом нажми «Дальше».</span><b>Объяснения есть только для отрывка <span id="aralik">10:02–10:38</span></b></p>
-<main class="ilk" id="ilk">
-  <section class="sol"><div class="salon">
-    <div class="film" id="film"><div class="ekran"><div id="video"></div><div class="cizgi" aria-hidden="true"><i id="ilerleme"></i></div></div></div>
-    <div class="kumanda">
-      <p class="kusur" id="kusur" role="alert" hidden></p>
-      <button class="ana" data-is="oynat" type="button" disabled>Смотреть сцену</button>
-      <button class="yan" data-is="bastan" type="button" hidden>Сначала</button>
-      <label class="anahtar"><input type="checkbox" id="oto"><i></i><span class="uzun">Пауза после каждой фразы</span><span class="kisa">По фразам</span></label>
-      <label class="anahtar"><input type="checkbox" id="yavas"><i></i><span>Медленно</span></label>
+<body class="t-mavi">
+<script>if(location.hash==='#odev')location.replace('ask-i-memnu/#odev')</script>
+<header class="kapak perde">
+  <a class="damga" href="./"><img src="turkford.png" width="465" height="212" alt="Türkford Akademi"></a>
+  <div class="kapakIc">
+    <div class="kYazi">
+      <h1><b>12<svg class="nazar" viewBox="0 0 60 86" aria-hidden="true"><path d="M30 30C22 14 26 2 33 2s8 10-3 26" fill="none" stroke="#c82635" stroke-width="4.500" stroke-linecap="round"/><circle cx="30" cy="56" r="29" fill="#1b2fae"/><circle cx="30" cy="56" r="18.500" fill="#fff"/><circle cx="30" cy="56" r="12" fill="#5fc0ee"/><circle cx="30" cy="56" r="5.800" fill="#0b1230"/><path d="M12 42c4-7 10-11 17-12" fill="none" stroke="#ffffff90" stroke-width="4" stroke-linecap="round"/></svg></b> <span><span><i class="etiket">турецких</i></span> <span>сериалов</span> <span>и фильмов</span></span></h1>
+      <p class="davet">Поставь сцену на паузу,<br><span class="etiket">и слово раскроется</span></p>
     </div>
-    <nav class="serit" id="serit" aria-label="Слова сцены"></nav>
-  </div></section>
-  <section class="sag" id="sag">
-    <div class="canli" id="canli" aria-hidden="true"></div>
-    <div class="kagit" id="kagit" aria-live="polite"></div>
-  </section>
-  <div class="cubuk">
-    <button class="yuv" data-is="geri" type="button" aria-label="Предыдущее слово"></button>
-    <button class="ana" data-is="oynat" type="button" disabled>Смотреть сцену</button>
-    <button class="yuv" data-is="ileri" type="button" aria-label="Следующее слово"></button>
+    <div class="yelpaze">
+      <a href="ask-taktikleri/" aria-label="Aşk Taktikleri"><img src="afis/ask-taktikleri.svg" width="300" height="420" alt=""></a>
+      <a href="tasacak-bu-deniz/" aria-label="Taşacak Bu Deniz"><img src="afis/tasacak-bu-deniz.svg" width="300" height="420" alt=""></a>
+      <a href="tuzlu-kahve/" aria-label="Tuzlu Kahve"><img src="afis/tuzlu-kahve.svg" width="300" height="420" alt=""></a>
+      <svg class="yildiz" style="--b:62px;right:-1%;top:0" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 0c1.600 12.500 7.500 18.400 20 20-12.500 1.600-18.400 7.500-20 20C18.400 27.500 12.500 21.600 0 20 12.500 18.400 18.400 12.500 20 0z"/></svg><svg class="yildiz" style="--b:30px;right:11%;top:-3%;--r:var(--sut)" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 0c1.600 12.500 7.500 18.400 20 20-12.500 1.600-18.400 7.500-20 20C18.400 27.500 12.500 21.600 0 20 12.500 18.400 18.400 12.500 20 0z"/></svg><svg class="yildiz" style="--b:50px;left:2%;bottom:0" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 0c1.600 12.500 7.500 18.400 20 20-12.500 1.600-18.400 7.500-20 20C18.400 27.500 12.500 21.600 0 20 12.500 18.400 18.400 12.500 20 0z"/></svg><svg class="yildiz" style="--b:26px;left:13%;bottom:-3%;--r:var(--sut)" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 0c1.600 12.500 7.500 18.400 20 20-12.500 1.600-18.400 7.500-20 20C18.400 27.500 12.500 21.600 0 20 12.500 18.400 18.400 12.500 20 0z"/></svg>
+    </div>
+  </div>
+</header>
+<section class="filmBant" aria-label="Как это работает"><ol>
+  <li style="--z:var(--pembe)"><b>Смотри сцену</b><span class="sek"><svg viewBox="0 0 92 72" aria-hidden="true"><path d="M26 6l52 30-52 30z" fill="#c82635"/></svg></span></li>
+  <li style="--z:var(--sari)"><b>Нажми на паузу</b><span class="sek"><svg viewBox="0 0 72 72" aria-hidden="true"><path d="M14 6h16v60H14zM42 6h16v60H42z" fill="#0e254f"/></svg></span></li>
+  <li style="--z:var(--buz)"><b>Слово раскроется</b><span class="sek" lang="tr"><span class="kok" style="color:var(--r)">bırak</span><span class="ek" style="color:var(--r)">a</span><span class="turet" style="color:var(--r)">ma</span><span class="kisi" style="color:var(--r)">m</span></span></li>
+  <li style="--z:var(--krem)"><b>Сделай задание</b><span class="sek" lang="tr">bırak<span class="tasi">a</span>mam</span></li>
+</ol></section>
+<main class="katalog perde">
+  <h2>Выбери, что смотреть</h2>
+  <div class="kartlar">
+<a class="kk t-mavi" href="tuzlu-kahve/" style="--g:6.76"><div class="kkIc">
+  <h3><span class="etiket" lang="tr">Tuzlu Kahve</span></h3>
+  <p class="rus">Солёный кофе</p>
+  <div><p class="ozet">Комедия: невеста прямо перед свадьбой узнаёт об измене и встречает наследника холдинга.</p><p class="kunye">Сериал. Сцена 45 с, 8 слов</p></div>
+  <img class="afis" src="afis/tuzlu-kahve.svg" width="300" height="420" alt="" loading="lazy">
+  <div class="adi"><span class="kutu0">Слово из названия:</span><p><b lang="tr">tuz</b> — соль, <b lang="tr">tuzlu</b> — солёный</p></div>
+</div></a>
+<a class="kk t-krem" href="masumiyet-muzesi/" style="--g:9.61"><div class="kkIc">
+  <h3><span class="etiket" lang="tr">Masumiyet Müzesi</span></h3>
+  <p class="rus">Музей невинности</p>
+  <div><p class="ozet">Стамбул семидесятых. Кемаль вот-вот обручится, но влюбляется в продавщицу Фюсун. По роману Орхана Памука.</p><p class="kunye">Сериал. Сцена 57 с, 10 слов</p></div>
+  <img class="afis" src="afis/masumiyet-muzesi.svg" width="300" height="420" alt="" loading="lazy">
+  <div class="adi"><span class="kutu0">Слово из названия:</span><p><b lang="tr">masumiyet</b> — невинность, <b lang="tr">müze</b> — музей</p></div>
+</div></a>
+<a class="kk t-mavi" href="yeralti/" style="--g:4.09"><div class="kkIc">
+  <h3><span class="etiket" lang="tr">Yeraltı</span></h3>
+  <p class="rus">Под землёй</p>
+  <div><p class="ozet">Али выходит из тюрьмы и узнаёт, что любимая вышла замуж за самого близкого ему человека.</p><p class="kunye">Сериал. Сцена 22 с, 7 слов</p></div>
+  <img class="afis" src="afis/yeralti.svg" width="300" height="420" alt="" loading="lazy">
+  <div class="adi"><span class="kutu0">Слово из названия:</span><p><b lang="tr">yer</b> — земля, <b lang="tr">alt</b> — низ, <b lang="tr">yeraltı</b> — подполье</p></div>
+</div></a>
+<a class="kk t-krem" href="kagittan-hayatlar/" style="--g:10.11"><div class="kkIc">
+  <h3><span class="etiket" lang="tr">Kağıttan Hayatlar</span></h3>
+  <p class="rus">Бумажные жизни</p>
+  <div><p class="ozet">Мехмет собирает бумагу на улицах Стамбула. Однажды в мешке с мусором он находит мальчика.</p><p class="kunye">Фильм. Трейлер, 4 слова</p></div>
+  <img class="afis" src="afis/kagittan-hayatlar.svg" width="300" height="420" alt="" loading="lazy">
+  <div class="adi"><span class="kutu0">Слово из названия:</span><p><b lang="tr">kağıt</b> — бумага, <b lang="tr">kağıttan</b> — из бумаги</p></div>
+</div></a>
+<a class="kk t-mavi" href="ask-taktikleri/" style="--g:7.55"><div class="kkIc">
+  <h3><span class="etiket" lang="tr">Aşk Taktikleri</span></h3>
+  <p class="rus">Тактика любви</p>
+  <div><p class="ozet">Аслы пишет блог об отношениях, Керем работает в рекламе. Оба поспорили с друзьями, что влюбят в себя кого угодно.</p><p class="kunye">Фильм. Сцена 16 с, 9 слов</p></div>
+  <img class="afis" src="afis/ask-taktikleri.svg" width="300" height="420" alt="" loading="lazy">
+  <div class="adi"><span class="kutu0">Слово из названия:</span><p><b lang="tr">aşk</b> — любовь, <b lang="tr">taktikler</b> — тактики</p></div>
+</div></a>
+<a class="kk t-krem" href="alti-ustu-istanbul/" style="--g:9.47"><div class="kkIc">
+  <h3><span class="etiket" lang="tr">Altı Üstü İstanbul</span></h3>
+  <p class="rus">Это всего лишь Стамбул</p>
+  <div><p class="ozet">Эмир из бедного стамбульского квартала мечтает о футболе. Впереди финал, который может всё изменить.</p><p class="kunye">Сериал. Сцена 40 с, 9 слов</p></div>
+  <img class="afis" src="afis/alti-ustu-istanbul.svg" width="300" height="420" alt="" loading="lazy">
+  <div class="adi"><span class="kutu0">Слово из названия:</span><p><b lang="tr">alt</b> — низ, <b lang="tr">üst</b> — верх, <b lang="tr">altı üstü</b> — всего лишь</p></div>
+</div></a>
+<a class="kk t-mavi" href="daha-on-yedi/" style="--g:6.79"><div class="kkIc">
+  <h3><span class="etiket" lang="tr">Daha On Yedi</span></h3>
+  <p class="rus">Ещё семнадцать</p>
+  <div><p class="ozet">Арас вырос в приюте. Он приезжает в Бодрум, чтобы найти брата.</p><p class="kunye">Сериал. Сцена 24 с, 9 слов</p></div>
+  <img class="afis" src="afis/daha-on-yedi.svg" width="300" height="420" alt="" loading="lazy">
+  <div class="adi"><span class="kutu0">Слово из названия:</span><p><b lang="tr">on</b> — десять, <b lang="tr">yedi</b> — семь, <b lang="tr">on yedi</b> — семнадцать</p></div>
+</div></a>
+<a class="kk t-krem" href="tasacak-bu-deniz/" style="--g:9.02"><div class="kkIc">
+  <h3><span class="etiket" lang="tr">Taşacak Bu Deniz</span></h3>
+  <p class="rus">Это море переполнится</p>
+  <div><p class="ozet">Трабзон. Две семьи враждуют много лет, а из Греции приезжает врач Элени: она ищет родную мать.</p><p class="kunye">Сериал. Сцена 34 с, 8 слов</p></div>
+  <img class="afis" src="afis/tasacak-bu-deniz.svg" width="300" height="420" alt="" loading="lazy">
+  <div class="adi"><span class="kutu0">Слово из названия:</span><p><b lang="tr">deniz</b> — море, <b lang="tr">taşmak</b> — переливаться через край</p></div>
+</div></a>
+<a class="kk t-mavi" href="kizilcik-serbeti/" style="--g:7.83"><div class="kkIc">
+  <h3><span class="etiket" lang="tr">Kızılcık Şerbeti</span></h3>
+  <p class="rus">Клюквенный щербет</p>
+  <div><p class="ozet">Дочь современной Кывылджим выходит замуж в консервативную семью. Два мира учатся жить рядом.</p><p class="kunye">Сериал. Сцена 40 с, 9 слов</p></div>
+  <img class="afis" src="afis/kizilcik-serbeti.svg" width="300" height="420" alt="" loading="lazy">
+  <div class="adi"><span class="kutu0">Слово из названия:</span><p><b lang="tr">kızılcık</b> — кизил, <b lang="tr">şerbet</b> — щербет</p></div>
+</div></a>
+<a class="kk t-krem" href="uzak-sehir/" style="--g:5.70"><div class="kkIc">
+  <h3><span class="etiket" lang="tr">Uzak Şehir</span></h3>
+  <p class="rus">Далёкий город</p>
+  <div><p class="ozet">Молодая вдова Алья везёт сына и гроб мужа из Канады в Мардин, к семье, о которой почти ничего не знала.</p><p class="kunye">Сериал. Сцена 28 с, 8 слов</p></div>
+  <img class="afis" src="afis/uzak-sehir.svg" width="300" height="420" alt="" loading="lazy">
+  <div class="adi"><span class="kutu0">Слово из названия:</span><p><b lang="tr">uzak</b> — далёкий, <b lang="tr">şehir</b> — город</p></div>
+</div></a>
+<a class="kk t-mavi" href="seni-taniyorum/" style="--g:8.01"><div class="kkIc">
+  <h3><span class="etiket" lang="tr">Seni Tanıyorum</span></h3>
+  <p class="rus">Я тебя знаю</p>
+  <div><p class="ozet">Триллер: семья берёт няню для дочки и открывает дверь не тому человеку.</p><p class="kunye">Фильм. Сцена 35 с, 9 слов</p></div>
+  <img class="afis" src="afis/seni-taniyorum.svg" width="300" height="420" alt="" loading="lazy">
+  <div class="adi"><span class="kutu0">Слово из названия:</span><p><b lang="tr">tanımak</b> — знать человека, <b lang="tr">bilmek</b> — знать факт</p></div>
+</div></a>
+<a class="kk t-krem" href="ask-i-memnu/" style="--g:6.56"><div class="kkIc">
+  <h3><span class="etiket" lang="tr">Aşk-ı Memnu</span></h3>
+  <p class="rus">Запретная любовь</p>
+  <div><p class="ozet">Большая любовь и большая ложь в богатом доме на Босфоре. По роману Халита Зии Ушаклыгиля.</p><p class="kunye">Сериал. Сцена 37 с, 17 слов</p></div>
+  <img class="afis" src="afis/ask-i-memnu.svg" width="300" height="420" alt="" loading="lazy">
+  <div class="adi"><span class="kutu0">Слово из названия:</span><p><b lang="tr">aşk</b> — любовь, <b lang="tr">memnu</b> — запретный</p></div>
+</div></a>
   </div>
 </main>
-
-<section class="bant hece">
-  <h2>Один слог, и смысл другой</h2>
-  <div class="cift" id="cift">
-    <button type="button" data-w="görüşürüz" lang="tr"><span>gör</span><span class="fark">üş</span><span>ür</span><span>üz</span></button>
-    <p><b>«Увидимся».</b> Пейкер прощается. -&#8288;üş значит «друг друга»: увидеть друг друга, встретиться.</p>
-    <button type="button" data-w="görürüz" lang="tr"><span>gör</span><span class="bosluk" aria-hidden="true"></span><span>ür</span><span>üz</span></button>
-    <p><b>«Посмотрим!»</b> Бехлюль бросает вызов. Без -&#8288;üş остаётся просто «мы увидим».</p>
-  </div>
-</section>
-
-<section class="bant kaynak">
-  <h2>Видел сам или узнал от других?</h2>
-  <div class="ikili">
-    <div><button type="button" data-w="okudum" lang="tr">oku<em>du</em>m</button><p><b>-&#8288;du.</b> Газету он держал в руках. Он уверен, спорить не о чем.</p></div>
-    <div><button type="button" data-w="evleniyormuşsun" lang="tr">evleniyor<em>muş</em>sun</button><p><b>-&#8288;muş.</b> О свадьбе он узнал не от неё. По-русски для этого нужно отдельное слово: «говорят», «оказывается». Турецкому хватает одного слога.</p></div>
-  </div>
-</section>
-
-<section class="bant oyun" id="oyun">
-  <h2>Собери слово</h2>
-  <div id="oyunIc"></div>
-</section>
-
-<section class="bant odev" id="odev">
-  <h2>Домашнее задание</h2>
-  <p class="odevGiris">15 коротких заданий, по одному каждого вида. Голубой значок рядом с ответом открывает подсказку или объяснение.</p>
-  <div class="ders" id="ders">
-    <div class="kart" id="kart"></div>
-    <nav class="bol" id="bol" aria-label="Разделы урока"></nav>
-    <div class="sayfaNo" id="sayfaNo" role="group" aria-label="Переход по разделам"></div>
-  </div>
-  <p class="sr-yok" id="odevSes" role="status"></p>
-</section>
-
+<section class="ekler"><div>
+  <h2>Один суффикс в разных сценах</h2>
+  <p class="gir">Выбери суффикс и посмотри, кто и зачем его говорит. Нажми на слово, и откроется сцена.</p>
+  <div class="ekSec" role="group" aria-label="Суффиксы"><button type="button" aria-pressed="true" data-ek="0"><b lang="tr">-&#8288;miş</b>узнал потом, от других или «как будто»</button><button type="button" aria-pressed="false" data-ek="1"><b lang="tr">-&#8288;di</b>точно было</button><button type="button" aria-pressed="false" data-ek="2"><b lang="tr">-&#8288;iyor</b>сейчас</button><button type="button" aria-pressed="false" data-ek="3"><b lang="tr">-&#8288;ecek</b>будет</button><button type="button" aria-pressed="false" data-ek="4"><b lang="tr">-&#8288;se</b>если</button><button type="button" aria-pressed="false" data-ek="5"><b lang="tr">-&#8288;ebil</b>мочь</button><button type="button" aria-pressed="false" data-ek="6"><b lang="tr">-&#8288;me</b>не</button><button type="button" aria-pressed="false" data-ek="7"><b lang="tr">-&#8288;dik</b>то, что</button><button type="button" aria-pressed="false" data-ek="8"><b lang="tr">-&#8288;eyim, -&#8288;elim</b>давай</button><button type="button" aria-pressed="false" data-ek="9"><b lang="tr">-&#8288;mi</b>вопрос</button></div>
+  <div class="ekListe" data-liste="0"><a href="tuzlu-kahve/#yokmu%C5%9Fum"><b lang="tr">yok<em>muş</em>um</b><i lang="tr">Tuzlu Kahve</i><span>меня как будто нет</span></a><a href="masumiyet-muzesi/#an%C4%B1ym%C4%B1%C5%9F"><b lang="tr">anıy<em>mış</em></b><i lang="tr">Masumiyet Müzesi</i><span>оказывается, это был миг</span></a><a href="yeralti/#neymi%C5%9F"><b lang="tr">ney<em>miş</em></b><i lang="tr">Yeraltı</i><span>и что же это?</span></a><a href="ask-taktikleri/#unutmu%C5%9Fsun"><b lang="tr">unut<em>muş</em>sun</b><i lang="tr">Aşk Taktikleri</i><span>ты, кажется, забыла</span></a><a href="alti-ustu-istanbul/#yapm%C4%B1%C5%9F%C4%B1m"><b lang="tr">yap<em>mış</em>ım</b><i lang="tr">Altı Üstü İstanbul</i><span>и что же я сделал?</span></a><a href="daha-on-yedi/#kimmi%C5%9F"><b lang="tr">kim<em>miş</em></b><i lang="tr">Daha On Yedi</i><span>и кто же они?</span></a><a href="kizilcik-serbeti/#k%C4%B1zm%C4%B1%C5%9F"><b lang="tr">kız<em>mış</em></b><i lang="tr">Kızılcık Şerbeti</i><span>говорят, это девушка</span></a><a href="ask-i-memnu/#evleniyormu%C5%9Fsun"><b lang="tr">evleniyor<em>muş</em>sun</b><i lang="tr">Aşk-ı Memnu</i><span>говорят, ты выходишь замуж</span></a><a href="tuzlu-kahve/#de%C4%9Filmi%C5%9Fim%20gibi"><b lang="tr">değil<em>miş</em>im gibi</b><i lang="tr">Tuzlu Kahve</i><span>как будто меня здесь нет</span></a><a href="masumiyet-muzesi/#olmu%C5%9Fsun"><b lang="tr">ol<em>muş</em>sun</b><i lang="tr">Masumiyet Müzesi</i><span>ты, я смотрю, стала</span></a></div>
+  <div class="ekListe" data-liste="1" hidden><a href="masumiyet-muzesi/#bilmiyordum"><b lang="tr">bilmiyor<em>du</em>m</b><i lang="tr">Masumiyet Müzesi</i><span>я не знал</span></a><a href="kagittan-hayatlar/#%C3%A7%C4%B1kt%C4%B1n"><b lang="tr">çık<em>tı</em>n</b><i lang="tr">Kağıttan Hayatlar</i><span>ты взялся, появился</span></a><a href="daha-on-yedi/#a%C3%A7%C4%B1ld%C4%B1"><b lang="tr">açıl<em>dı</em></b><i lang="tr">Daha On Yedi</i><span>открылась</span></a><a href="kizilcik-serbeti/#i%C3%A7tim"><b lang="tr">iç<em>ti</em>m</b><i lang="tr">Kızılcık Şerbeti</i><span>я выпила</span></a><a href="uzak-sehir/#%C3%A7al%C4%B1%C5%9Ft%C4%B1lar"><b lang="tr">çalış<em>tı</em>lar</b><i lang="tr">Uzak Şehir</i><span>они пытались</span></a><a href="seni-taniyorum/#sinmiyordu"><b lang="tr">sinmiyor<em>du</em></b><i lang="tr">Seni Tanıyorum</i><span>не было по душе</span></a><a href="ask-i-memnu/#okudum"><b lang="tr">oku<em>du</em>m</b><i lang="tr">Aşk-ı Memnu</i><span>я прочитал</span></a><a href="masumiyet-muzesi/#%C3%A7ocuktun"><b lang="tr">çocuk<em>tu</em>n</b><i lang="tr">Masumiyet Müzesi</i><span>ты была ребёнком</span></a><a href="ask-i-memnu/#tan%C4%B1%C5%9Fm%C4%B1%C5%9Ft%C4%B1n%C4%B1z"><b lang="tr">tanışmış<em>tı</em>nız</b><i lang="tr">Aşk-ı Memnu</i><span>вы ведь уже знакомились</span></a></div>
+  <div class="ekListe" data-liste="2" hidden><a href="alti-ustu-istanbul/#gitmiyor%20muyuz"><b lang="tr">gitmi<em>yor</em> muyuz</b><i lang="tr">Altı Üstü İstanbul</i><span>мы что, не идём?</span></a><a href="daha-on-yedi/#g%C3%B6rm%C3%BCyor%20musun"><b lang="tr">görmü<em>yor</em> musun</b><i lang="tr">Daha On Yedi</i><span>ты что, не видишь?</span></a><a href="tasacak-bu-deniz/#bilmiyoruz"><b lang="tr">bilmi<em>yor</em>uz</b><i lang="tr">Taşacak Bu Deniz</i><span>мы не знаем</span></a><a href="kizilcik-serbeti/#evleniyor"><b lang="tr">evlen<em>iyor</em></b><i lang="tr">Kızılcık Şerbeti</i><span>женится</span></a><a href="uzak-sehir/#bekliyorsun"><b lang="tr">bekl<em>iyor</em>sun</b><i lang="tr">Uzak Şehir</i><span>ты ждёшь</span></a><a href="ask-i-memnu/#evleniyormu%C5%9Fsun"><b lang="tr">evlen<em>iyor</em>muşsun</b><i lang="tr">Aşk-ı Memnu</i><span>говорят, ты выходишь замуж</span></a><a href="tasacak-bu-deniz/#ar%C4%B1yor"><b lang="tr">ar<em>ıyor</em></b><i lang="tr">Taşacak Bu Deniz</i><span>звонит</span></a><a href="kizilcik-serbeti/#diyorsun"><b lang="tr">di<em>yor</em>sun</b><i lang="tr">Kızılcık Şerbeti</i><span>ты говоришь</span></a><a href="uzak-sehir/#anl%C4%B1yorum"><b lang="tr">anl<em>ıyor</em>um</b><i lang="tr">Uzak Şehir</i><span>я понимаю</span></a></div>
+  <div class="ekListe" data-liste="3" hidden><a href="masumiyet-muzesi/#pi%C5%9Fman%20olaca%C4%9F%C4%B1n"><b lang="tr">pişman ol<em>acağ</em>ın</b><i lang="tr">Masumiyet Müzesi</i><span>о чём ты пожалеешь</span></a><a href="yeralti/#isteyece%C4%9Fim"><b lang="tr">istey<em>eceğ</em>im</b><i lang="tr">Yeraltı</i><span>я попрошу</span></a><a href="ask-taktikleri/#bekleyece%C4%9Fiz"><b lang="tr">bekley<em>eceğ</em>iz</b><i lang="tr">Aşk Taktikleri</i><span>мы подождём</span></a><a href="alti-ustu-istanbul/#b%C4%B1rakaca%C4%9F%C4%B1m"><b lang="tr">bırak<em>acağ</em>ım</b><i lang="tr">Altı Üstü İstanbul</i><span>я брошу</span></a><a href="daha-on-yedi/#%C3%A7%C4%B1kacak"><b lang="tr">çık<em>acak</em></b><i lang="tr">Daha On Yedi</i><span>получится</span></a><a href="kizilcik-serbeti/#evlenece%C4%9Fim"><b lang="tr">evlen<em>eceğ</em>im</b><i lang="tr">Kızılcık Şerbeti</i><span>я женюсь</span></a><a href="uzak-sehir/#halledeceksen"><b lang="tr">halled<em>ecek</em>sen</b><i lang="tr">Uzak Şehir</i><span>если собирался уладить</span></a><a href="seni-taniyorum/#s%C3%B6yleyemeyece%C4%9Fim"><b lang="tr">söyleyemey<em>eceğ</em>im</b><i lang="tr">Seni Tanıyorum</i><span>не смогу сказать</span></a><a href="ask-i-memnu/#olamayacak"><b lang="tr">olamay<em>acak</em></b><i lang="tr">Aşk-ı Memnu</i><span>не сможет</span></a><a href="masumiyet-muzesi/#alabilece%C4%9Fin"><b lang="tr">alabil<em>eceğ</em>in</b><i lang="tr">Masumiyet Müzesi</i><span>ради чего ты сможешь рискнуть</span></a><a href="ask-taktikleri/#arayacak"><b lang="tr">aray<em>acak</em></b><i lang="tr">Aşk Taktikleri</i><span>она позвонит</span></a><a href="kizilcik-serbeti/#%C3%BCz%C3%BClece%C4%9Fini"><b lang="tr">üzül<em>eceğ</em>ini</b><i lang="tr">Kızılcık Şerbeti</i><span>что она огорчится</span></a></div>
+  <div class="ekListe" data-liste="4" hidden><a href="yeralti/#gelsem"><b lang="tr">gel<em>se</em>m</b><i lang="tr">Yeraltı</i><span>если бы я пришёл</span></a><a href="ask-taktikleri/#arasan"><b lang="tr">ara<em>sa</em>n</b><i lang="tr">Aşk Taktikleri</i><span>а если бы ты позвонил</span></a><a href="alti-ustu-istanbul/#b%C4%B1raksan"><b lang="tr">bırak<em>sa</em>n</b><i lang="tr">Altı Üstü İstanbul</i><span>если бы ты бросила</span></a><a href="uzak-sehir/#halledeceksen"><b lang="tr">halledecek<em>se</em>n</b><i lang="tr">Uzak Şehir</i><span>если собирался уладить</span></a><a href="ask-i-memnu/#istersen"><b lang="tr">ister<em>se</em>n</b><i lang="tr">Aşk-ı Memnu</i><span>если захочешь</span></a><a href="uzak-sehir/#gelseydin"><b lang="tr">gel<em>se</em>ydin</b><i lang="tr">Uzak Şehir</i><span>приехал бы</span></a></div>
+  <div class="ekListe" data-liste="5" hidden><a href="masumiyet-muzesi/#alabilece%C4%9Fin"><b lang="tr">al<em>abil</em>eceğin</b><i lang="tr">Masumiyet Müzesi</i><span>ради чего ты сможешь рискнуть</span></a><a href="alti-ustu-istanbul/#b%C4%B1rakabilir%20miyim"><b lang="tr">bırak<em>abil</em>ir miyim</b><i lang="tr">Altı Üstü İstanbul</i><span>разве я могу бросить?</span></a><a href="daha-on-yedi/#olamaz"><b lang="tr">ol<em>a</em>maz</b><i lang="tr">Daha On Yedi</i><span>не может быть</span></a><a href="uzak-sehir/#bilebilirim"><b lang="tr">bil<em>ebil</em>irim</b><i lang="tr">Uzak Şehir</i><span>я могу знать</span></a><a href="seni-taniyorum/#s%C3%B6yleyemeyece%C4%9Fim"><b lang="tr">söyley<em>e</em>meyeceğim</b><i lang="tr">Seni Tanıyorum</i><span>не смогу сказать</span></a><a href="ask-i-memnu/#olamayacak"><b lang="tr">ol<em>a</em>mayacak</b><i lang="tr">Aşk-ı Memnu</i><span>не сможет</span></a><a href="alti-ustu-istanbul/#b%C4%B1rakamam"><b lang="tr">bırak<em>a</em>mam</b><i lang="tr">Altı Üstü İstanbul</i><span>не могу бросить</span></a><a href="seni-taniyorum/#edebilir"><b lang="tr">ed<em>ebil</em>ir</b><i lang="tr">Seni Tanıyorum</i><span>может доверить</span></a></div>
+  <div class="ekListe" data-liste="6" hidden><a href="tuzlu-kahve/#engellemeyeyim"><b lang="tr">engelle<em>me</em>yeyim</b><i lang="tr">Tuzlu Kahve</i><span>не буду мешать</span></a><a href="masumiyet-muzesi/#bilmiyordum"><b lang="tr">bil<em>mi</em>yordum</b><i lang="tr">Masumiyet Müzesi</i><span>я не знал</span></a><a href="alti-ustu-istanbul/#gitmiyor%20muyuz"><b lang="tr">git<em>mi</em>yor muyuz</b><i lang="tr">Altı Üstü İstanbul</i><span>мы что, не идём?</span></a><a href="daha-on-yedi/#olamaz"><b lang="tr">ola<em>maz</em></b><i lang="tr">Daha On Yedi</i><span>не может быть</span></a><a href="tasacak-bu-deniz/#bilmiyoruz"><b lang="tr">bil<em>mi</em>yoruz</b><i lang="tr">Taşacak Bu Deniz</i><span>мы не знаем</span></a><a href="kizilcik-serbeti/#tan%C4%B1maz%20m%C4%B1y%C4%B1m"><b lang="tr">tanı<em>maz</em> mıyım</b><i lang="tr">Kızılcık Şerbeti</i><span>я ли не знаю?</span></a><a href="uzak-sehir/#g%C3%B6r%C3%BC%C5%9Fmedi%C4%9Fini"><b lang="tr">görüş<em>me</em>diğini</b><i lang="tr">Uzak Şehir</i><span>то, что он не общался</span></a><a href="seni-taniyorum/#s%C3%B6yleyemeyece%C4%9Fim"><b lang="tr">söyleye<em>me</em>yeceğim</b><i lang="tr">Seni Tanıyorum</i><span>не смогу сказать</span></a><a href="ask-i-memnu/#olamayacak"><b lang="tr">ola<em>ma</em>yacak</b><i lang="tr">Aşk-ı Memnu</i><span>не сможет</span></a><a href="alti-ustu-istanbul/#b%C4%B1rakmam"><b lang="tr">bırak<em>ma</em>m</b><i lang="tr">Altı Üstü İstanbul</i><span>не брошу</span></a><a href="daha-on-yedi/#g%C3%B6rm%C3%BCyor%20musun"><b lang="tr">gör<em>mü</em>yor musun</b><i lang="tr">Daha On Yedi</i><span>ты что, не видишь?</span></a><a href="seni-taniyorum/#sinmiyordu"><b lang="tr">sin<em>mi</em>yordu</b><i lang="tr">Seni Tanıyorum</i><span>не было по душе</span></a></div>
+  <div class="ekListe" data-liste="7" hidden><a href="masumiyet-muzesi/#sand%C4%B1%C4%9F%C4%B1n"><b lang="tr">san<em>dığ</em>ın</b><i lang="tr">Masumiyet Müzesi</i><span>то, что ты принимаешь за…</span></a><a href="yeralti/#istedi%C4%9Fin"><b lang="tr">iste<em>diğ</em>in</b><i lang="tr">Yeraltı</i><span>то, чего ты хочешь</span></a><a href="kizilcik-serbeti/#duydu%C4%9Funda"><b lang="tr">duy<em>duğ</em>unda</b><i lang="tr">Kızılcık Şerbeti</i><span>когда услышит</span></a><a href="uzak-sehir/#g%C3%B6r%C3%BC%C5%9Fmedi%C4%9Fini"><b lang="tr">görüşme<em>diğ</em>ini</b><i lang="tr">Uzak Şehir</i><span>то, что он не общался</span></a></div>
+  <div class="ekListe" data-liste="8" hidden><a href="tuzlu-kahve/#engellemeyeyim"><b lang="tr">engellemey<em>eyim</em></b><i lang="tr">Tuzlu Kahve</i><span>не буду мешать</span></a><a href="tasacak-bu-deniz/#a%C3%A7ay%C4%B1m%20m%C4%B1"><b lang="tr">aç<em>ayım</em> mı</b><i lang="tr">Taşacak Bu Deniz</i><span>мне ответить?</span></a><a href="tuzlu-kahve/#getirelim"><b lang="tr">getir<em>elim</em></b><i lang="tr">Tuzlu Kahve</i><span>давайте принесём</span></a></div>
+  <div class="ekListe" data-liste="9" hidden><a href="yeralti/#evlenir%20misin"><b lang="tr">evlenir<em> mi</em>sin</b><i lang="tr">Yeraltı</i><span>ты женишься?</span></a><a href="alti-ustu-istanbul/#gitmiyor%20muyuz"><b lang="tr">gitmiyor<em> mu</em>yuz</b><i lang="tr">Altı Üstü İstanbul</i><span>мы что, не идём?</span></a><a href="daha-on-yedi/#g%C3%B6rm%C3%BCyor%20musun"><b lang="tr">görmüyor<em> mu</em>sun</b><i lang="tr">Daha On Yedi</i><span>ты что, не видишь?</span></a><a href="tasacak-bu-deniz/#a%C3%A7ay%C4%B1m%20m%C4%B1"><b lang="tr">açayım<em> mı</em></b><i lang="tr">Taşacak Bu Deniz</i><span>мне ответить?</span></a><a href="kizilcik-serbeti/#tan%C4%B1maz%20m%C4%B1y%C4%B1m"><b lang="tr">tanımaz<em> mı</em>yım</b><i lang="tr">Kızılcık Şerbeti</i><span>я ли не знаю?</span></a><a href="seni-taniyorum/#ister%20misin"><b lang="tr">ister<em> mi</em>sin</b><i lang="tr">Seni Tanıyorum</i><span>хочешь?</span></a><a href="ask-i-memnu/#do%C4%9Fru%20mu"><b lang="tr">doğru<em> mu</em></b><i lang="tr">Aşk-ı Memnu</i><span>это правда?</span></a><a href="alti-ustu-istanbul/#b%C4%B1rakabilir%20miyim"><b lang="tr">bırakabilir<em> mi</em>yim</b><i lang="tr">Altı Üstü İstanbul</i><span>разве я могу бросить?</span></a></div>
+</div></section>
 <footer>
-  <p>Видео воспроизводит YouTube с <a href="https://www.youtube.com/watch?v=qbWtPFMgRk8&t=602s" target="_blank" rel="noopener">официального канала Aşk-ı Memnu</a>. Права на сериал принадлежат его правообладателям, Türkford Akademi с ними не связана. Объяснения подготовлены для Türkford Akademi.</p>
+  <p>Видео воспроизводит YouTube с официальных каналов. Права на сериалы и фильмы принадлежат их правообладателям, Türkford Akademi с ними не связана. Рисунки и объяснения сделаны для Türkford Akademi.</p>
   <p>При просмотре действуют <a href="https://www.youtube.com/t/terms" target="_blank" rel="noopener">Условия использования YouTube</a> и <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Политика конфиденциальности Google</a>.</p>
 </footer>
-<script src="sahne.js?v=7"></script>
-<script src="uygulama.js?v=7"></script>
-<script src="odev.js?v=7"></script>
-<script src="https://www.youtube.com/iframe_api" async></script>
+<script>document.querySelector('.ekSec').onclick=e=>{const b=e.target.closest('button');if(!b)return;for(const x of document.querySelectorAll('[data-ek]'))x.setAttribute('aria-pressed',x===b);for(const x of document.querySelectorAll('[data-liste]'))x.hidden=x.dataset.liste!==b.dataset.ek}</script>
 </body>
 </html>

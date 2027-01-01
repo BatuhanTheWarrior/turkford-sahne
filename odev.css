@@ -1,9 +1,9 @@
 /* Домашнее задание: Edvibe'deki ders sayfasının görünüşü. Ölçü ve renkler okulun A2 derslerinden tek tek ölçüldü (2026-12-31).
-   Yalnız .odev içinde geçerli; sitenin geri kalanı stil.css'teki Türkford renkleriyle kalır. */
+   Yalnız .odev içinde geçerli; sitenin geri kalanı stil.css'teki okul tarzıyla kalır. */
 .odev{--c:#39394d;--m:#525266;--g0:#f5f7fa;--g25:#f5f5fa;--g49:#e9e9f2;--g50:#e1e1ed;--g75:#acacbf;--g100:#828299;--mv:#33ccff;--ys:#15d676;--kr:#fc657e;--sh:0 0 16px 0 #8f8fbf33;
-  position:relative;background:#f7f9fc;color:var(--m);font:400 16px/24px Ubuntu,"Segoe UI",system-ui,sans-serif}
-.odev>h2{color:var(--mavi);text-align:center}
-.odevGiris{max-width:64ch;margin:10px auto 0;text-align:center;font-size:18px;line-height:1.5}
+  position:relative;background:#f7f9fc;color:var(--m);font:400 16px/24px Ubuntu,"Segoe UI",system-ui,sans-serif;letter-spacing:0}
+.odev>h2{text-align:center;font-family:var(--f)}
+.odevGiris{max-width:64ch;margin:16px auto 0;text-align:center;font:italic 400 18px/1.5 var(--f)}
 .odev button:hover{opacity:1}
 .odev :focus-visible{outline:2px solid var(--mv);outline-offset:2px}
 .sr-yok{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
@@ -74,8 +74,8 @@ button.hb:hover:enabled{border-color:var(--g75)}.odev .alt .hb:disabled{opacity:
 /* пропуски */
 .sat{margin:8px 0 0;font:400 18px/40px Ubuntu,sans-serif;color:var(--m)}
 .o-bosluk .banka{margin-bottom:21px}
-.bag{display:inline-flex;align-items:center;gap:3px;margin:0 7px;vertical-align:middle;line-height:27px;max-width:100%}
-.bag .kutu{font-size:18px}
+.sat .bag{display:inline-flex;align-items:center;gap:3px;margin:0 7px;vertical-align:middle;line-height:27px;max-width:100%}
+.sat .bag .kutu{font-size:18px}.sat .bag.ic1{margin-left:2px}.sat .bag.ic2{margin-right:2px}
 .odev .cev{font-style:italic;color:#70708c;font-size:16px;line-height:24px}.sat .cev{margin-left:6px}.sat .cev.tam{display:block;margin:4px 0 0}
 /* колонки */
 .kolonlar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
