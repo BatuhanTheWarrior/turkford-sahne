@@ -1,6 +1,6 @@
 'use strict';
 // Sahne oynarken sağda söylenen kelime ve cümlenin anlamı görünür; video durunca cümle açılır: anlamı, yapısı, bütün kelimeleri.
-// Videonun altında bölüm numaraları ve akış var: söylenen cümleler sahne aktıkça tek tek çıkar. Bölümler başka videodan da olabilir.
+// Videonun yanında bölümler, altında akış var: konuştukça kelimeler ve cümlenin anlamı dökülür. Bölümler başka videodan da olabilir.
 // Veri: veri/<dizi>.js (yapim/sahne-yaz.mjs üretir) ve veri/sozluk.js (ortak küçük kelimeler)
 // fragman: altyazısız video, kelimelerin zamanı yok, sağdaki kâğıt hep açık kalır
 (() => {
@@ -125,36 +125,49 @@ function cizKagit(oynat, oran = 1) {
   const bekle = parca.length ? 340 + parca.length * 110 : 60;
   alt.forEach((e, n) => e.animate([{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'none' }], { duration: 380, delay: bekle + n * 35, easing: 'ease-out', fill: 'backwards' }));
 }
-// videonun altında: bölüm numaraları (basınca sahne oradan oynar) ve akış. Akışta yalnız söylenmiş cümleler durur,
-// yenisi sahne aktıkça en alta eklenir, eskiler yukarı kayar. Yeni bölümde akış baştan başlar
-let dokundu = false; // dokundu: kullanıcı daha hiçbir şeye basmadıysa akış boş
-let akisP = -1, akisC = -1;         // akışta gösterilen bölüm ve en ileri cümle
-const bolumAd = (n, soluk) => { const e = $('bolumAd'); if (!e) return; e.textContent = n < 0 ? (P.length > 1 ? 'Выбери часть сцены' : '') : P[n].ad; e.classList.toggle('soluk', !!soluk) };
+// Videonun altı: sahne konuştukça cümlenin kelimeleri buraya dökülür, sağdaki gibi renkli parçaları ve çevirisiyle;
+// altına cümlenin anlamı gelir. Yeni cümlede öncekiler küçülüp yukarı kayar. Yeni bölümde baştan başlar.
+// Kelimeler cümledeki sırasıyla değil, önce ana kelimeler sonra alfabe sırasıyla durur: cümlenin kendisini YouTube'un altyazısı gösterir
+let dokundu = false;                        // kullanıcı daha hiçbir şeye basmadıysa alan boş
+let akisP = -1, akisC = -1, akisS = -1;     // gösterilen bölüm, en ileri cümle, seçili cümle
+const bolumAd = n => { $('bolumAd').textContent = n < 0 ? 'Выбери часть сцены' : P[n].ad };
 function cizBolumler() {
-  if (FR) { $('bolumler').remove(); return } // fragmanda cümlelerin zamanı yok
-  const geri = () => bolumAd(akisP);
-  $('bolumler').replaceChildren(h('div', { class: 'nolar' },
-    P.length > 1 && P.map(p => h('button', { type: 'button', 'data-p': p.n, 'aria-label': `Часть ${p.n + 1}: ${p.ad}`, onclick: () => bolumdenOynat(p.n), onmouseenter: () => bolumAd(p.n, p.n !== akisP), onmouseleave: geri }, String(p.n + 1))),
-    h('p', { id: 'bolumAd' })), h('ol', { class: 'akis', id: 'akis' }, h('li', { class: 'bos' }, 'Включи сцену, и фразы будут появляться здесь одна за другой.')));
+  if (FR) { $('nolar').remove(); $('akis').remove(); return } // fragmanda cümlelerin zamanı yok
+  if (P.length > 1) { $('nolar').replaceChildren(...P.map(p => h('button', { type: 'button', 'data-p': p.n, title: p.ad, 'aria-label': `Часть ${p.n + 1}: ${p.ad}`, onclick: () => bolumdenOynat(p.n) }, h('i', {}, String(p.n + 1)), h('span', {}, p.ad))), h('p', { id: 'bolumAd' })); bolumAd(-1) } else $('nolar').remove();
+  $('akis').replaceChildren(h('li', { class: 'bos' }, 'Включи сцену, и слова посыплются сюда.'));
   $('akis').addEventListener('scroll', e => e.currentTarget.classList.toggle('kaymis', e.currentTarget.scrollTop > 4), { passive: true });
-  bolumAd(-1);
+}
+const blok = c => h('li', { 'data-c': c.c }, h('div', { class: 'dokum' }, c.l.map(k => h('button', { type: 'button', 'data-j': k.j, onclick: () => sec(k.j) }, h('b', { lang: 'tr' }, k.p.map(([harf, tur]) => h('span', { class: tur }, harf))), h('small', {}, k.ru)))), h('button', { class: 'akisM', type: 'button', onclick: () => cumleAc(c) }, c.m));
+// seçili cümlenin kelimeleri alana sığdığı kadar büyük: az kelime kocaman, uzun cümle küçük
+function boyutla(e) {
+  const a = $('akis'), yer = dar.matches ? Math.max(a.clientHeight - 40, 190) : a.clientHeight - 54;
+  for (const k of [50, 44, 39, 34, 30, 26, 23, 20, 18]) { e.style.setProperty('--kb', k + 'px'); if (e.offsetHeight <= yer && [...e.querySelectorAll('b')].every(b => b.offsetHeight < k * 1.7)) break }
+}
+// kelimeler sırayla yukarıdan düşer, hepsi cümle bitmeden yerine oturur; en son anlamı belirir
+function dok(e, c) {
+  const t = [...e.querySelectorAll('[data-j]')], ara = Math.min(130, (c.s - c.b) * 550 / t.length);
+  t.forEach((x, n) => x.animate([{ opacity: 0, transform: `translateY(-44px) rotate(${n % 2 ? 7 : -7}deg)` }, { opacity: 1, offset: .35 }, { opacity: 1, transform: 'translateY(5px)', offset: .74 }, { opacity: 1, transform: 'none' }], { duration: 480, delay: n * ara, easing: 'ease-out', fill: 'backwards' }));
+  e.lastChild.animate([{ opacity: 0, transform: 'translateY(-10px)' }, { opacity: 1, transform: 'none' }], { duration: 320, delay: t.length * ara + 180, easing: 'ease-out', fill: 'backwards' });
 }
 function cizAkis() {
-  if (!$('akis') || !dokundu) return;
+  const a = $('akis'); if (!a || !dokundu) return;
   const c = i < 0 || disarida ? null : C[W[i].c], p = c ? c.p : bolum;
-  if (p !== akisP) { akisP = p; akisC = -1; $('akis').replaceChildren(); bolumAd(p) }
-  if (c && c.c > akisC) {
-    const yeni = C.filter(x => x.p === p && x.c > akisC && x.c <= c.c).map(x => h('li', {}, h('button', { type: 'button', 'data-c': x.c, onclick: () => cumleAc(x) }, h('span', {}, x.m), x.l.some(k => k.ana) && h('b', { lang: 'tr' }, acilis(x).w))));
-    akisC = c.c; $('akis').append(...yeni);
-    if (!sakin) yeni.at(-1).animate([{ opacity: 0, transform: 'translateY(14px)' }, { opacity: 1, transform: 'none' }], { duration: 320, easing: 'ease-out' });
-  }
-  for (const x of hepsi('#akis [data-c]')) x.setAttribute('aria-current', !!c && +x.dataset.c === c.c);
-  // seçili cümle hep görünsün; yalnız akışın içi kayar, sayfa yerinde kalır (telefonda akış kaymaz, aşağı uzar)
-  const e = c && $('akis').querySelector(`[data-c="${c.c}"]`)?.parentElement, a = $('akis');
-  if (e && a.scrollHeight > a.clientHeight + 1) { const ust = e.offsetTop, alt = ust + e.offsetHeight; if (alt > a.scrollTop + a.clientHeight || ust < a.scrollTop + 30) a.scrollTo({ top: ust < a.scrollTop + 30 ? ust - 48 : alt - a.clientHeight, behavior: sakin ? 'auto' : 'smooth' }) }
+  $('ilk').classList.toggle('akiyor', !!c);
+  if (p !== akisP) { akisP = p; akisC = akisS = -1; a.replaceChildren(); a.scrollTop = 0; if ($('bolumAd')) bolumAd(p) }
+  for (const x of a.querySelectorAll('[data-j]')) x.setAttribute('aria-current', +x.dataset.j === i);
+  if (!c || c.c === akisS) return;
+  akisS = c.c; const once = sakin ? [] : [...a.children].map(e => [e, e.getBoundingClientRect().top]); let yeni = null;
+  if (c.c > akisC) { const l = C.filter(x => x.p === p && x.c > akisC && x.c <= c.c).map(blok); akisC = c.c; a.append(...l); yeni = l.at(-1); yeni.querySelector(`[data-j="${i}"]`).setAttribute('aria-current', true) }
+  for (const e of a.children) e.classList.toggle('simdi', +e.dataset.c === c.c);
+  boyutla(a.querySelector('.simdi'));
+  // seçili cümle hep görünsün; yalnız bu alanın içi kayar (telefonda durunca kaymaz, aşağı uzar)
+  const e = a.querySelector('.simdi'), ust = e.offsetTop, alt = ust + e.offsetHeight, boy = a.clientHeight;
+  if (a.scrollHeight > boy + 1) a.scrollTop = e === a.lastChild ? Math.min(ust, alt - boy) : Math.max(0, Math.min(ust - 46, alt - boy * .5));
+  for (const [x, y] of once) { const f = y - x.getBoundingClientRect().top; if (Math.abs(f) > 1) x.animate([{ transform: `translateY(${f}px)` }, { transform: 'none' }], { duration: 360, easing: 'cubic-bezier(.2,.8,.2,1)' }) }
+  if (yeni && !sakin) dok(yeni, c);
 }
 function isaretle() {
-  for (const x of hepsi('#bolumler [data-p]')) x.setAttribute('aria-current', dokundu && !disarida && +x.dataset.p === bolum);
+  for (const x of hepsi('#nolar [data-p]')) x.setAttribute('aria-current', dokundu && !disarida && +x.dataset.p === bolum);
   cizAkis();
   for (const x of hepsi('#sozluk [data-w]')) x.setAttribute('aria-current', i >= 0 && x.dataset.w === W[i].w);
 }
