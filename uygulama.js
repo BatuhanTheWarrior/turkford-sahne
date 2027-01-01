@@ -1,6 +1,7 @@
 'use strict';
-// Sahne oynarken sağda söylenen kelime görünür; video durunca kelime parçalarına ayrılır, cümlenin bütün kelimeleri üstte durur.
-// Veri: veri/<dizi>.js (ana kelimeler, cümleler, sahnenin küçük kelimeleri) ve veri/sozluk.js (ortak küçük kelimeler)
+// Sahne oynarken sağda söylenen kelime ve cümlenin anlamı görünür; video durunca cümle açılır: anlamı, yapısı, bütün kelimeleri.
+// Solda sahnenin bütün cümleleri bölüm bölüm durur. Bölümler başka videodan da olabilir.
+// Veri: veri/<dizi>.js (yapim/sahne-yaz.mjs üretir) ve veri/sozluk.js (ortak küçük kelimeler)
 // fragman: altyazısız video, kelimelerin zamanı yok, sağdaki kâğıt hep açık kalır
 (() => {
 const S = window.SAHNE, K = S.kelimeler, $ = i => document.getElementById(i), hepsi = s => document.querySelectorAll(s);
@@ -8,33 +9,46 @@ const sakin = matchMedia('(prefers-reduced-motion: reduce)').matches, dar = matc
 // küçük kelimelerin parçaları kısa yazılır: "gel=приходить;gelmek|+di=уже, точно;-di|*m=я"  (~ türetme eki, + ek, * kişi, . bağlayan harf)
 const TUR = { '~': 'turet', '+': 'ek', '*': 'kisi', '.': 'bag' };
 const parcala = (w, s) => !s ? [[w, 'kok', '', '']] : s.split('|').map(x => { const t = TUR[x[0]] || 'kok', y = t === 'kok' ? x : x.slice(1), n = y.indexOf('='), [anlam, not = ''] = y.slice(n + 1).split(';'); return [y.slice(0, n), t, anlam, not] });
-// C: cümleler, her birinin l listesinde bütün kelimeleri. W: hepsi sırayla; ana kelimeler önce, küçükler alfabe sırasıyla
-const C = S.cumleler.map(([b, s, kim, ana, az], c) => ({ b, s, c, l: [
+// P: bölümler. C: cümleler, her birinin l listesinde bütün kelimeleri; m anlamı, yapi nasıl kurulduğu, p bölümü
+// W: bütün kelimeler cümle sırasıyla; her cümlede ana kelimeler önce, küçükler alfabe sırasıyla
+const P = S.parcalar.map((p, n) => ({ ...p, n }));
+const C = S.cumleler.map(([b, s, kim, ana, az, m, yapi, p], c) => ({ b, s, c, m, yapi, kim, p, l: [
   ...ana.map(n => Object.assign(K[n], { c, ana: true })),
   ...(az ? az.split('|') : []).map(w => {
-    const a = K.find(k => k.w === w); if (a) return { ...a, kim, c, ana: false, dinle: [b, s] }; // ana kelime başka cümlede yine geçiyor
-    const [ru, p, not] = S.sozluk?.[w] || window.SOZLUK[w]; return { w, ru, p: parcala(w, p), not, kim, c, kucuk: true, dinle: [b, s] };
+    const a = K.find(k => k.w === w); if (a) return { ...a, kim, c, ana: false }; // ana kelime başka cümlede yine geçiyor
+    const [ru, p, not] = S.sozluk?.[w] || window.SOZLUK[w]; return { w, ru, p: parcala(w, p), not, kim, c, kucuk: true };
   })] }));
 const W = C.flatMap(c => c.l); W.forEach((x, j) => { x.j = j });
 const ekli = k => k.p.filter(x => x[1] !== 'kok').length; // kaç eki var
 const acilis = c => c.l.find(x => x.ana) || [...c.l].sort((a, b) => ekli(b) - ekli(a) || b.w.length - a.w.length)[0]; // cümle açılınca ilk gösterilecek kelime
-const onceki = j => { for (let x = j - 1; x >= 0; x--) if (W[x].ana) return x; return -1 }, sonraki = j => W.findIndex((x, n) => n > j && x.ana);
 const bul = w => { const a = W.find(x => x.w === w && x.ana) || W.find(x => x.w === w); return a ? a.j : -1 };
 const KAYIT = 'turkford-ayar', FR = !!S.fragman;
-// oynarken hangi saniyede hangi kelime belirir; ana kelimesi olmayan cümlede küçük kelimelerden biri
-const Z = FR ? [] : [...K.map(k => ({ t: k.t, j: k.j })), ...C.filter(c => !c.l.some(x => x.ana)).map(c => ({ t: c.b + .15, j: acilis(c).j }))].sort((a, b) => a.t - b.t);
 let ayar = { oto: false, yavas: false };
 try { ayar = { ...ayar, ...JSON.parse(localStorage.getItem(KAYIT) || '{}') } } catch { }
 
 let pl = null, hazir = false, basladi = false, izlendi = false, oynuyor = false, bitti = false;
 let i = K[S.ilk].j;       // gösterilen kelime (W içindeki yeri); -1: henüz kelime söylenmedi
-let kaldi = S.bas;        // sahnenin kaldığı saniye; tek kelime dinlemek bunu değiştirmez
+let bolum = C[W[i].c].p;  // izlenen bölüm
+let yuklu = P[0].video;   // oynatıcıdaki video
+let kaldi = P[bolum].bas; // bölümün kaldığı saniye; tek cümle dinlemek bunu değiştirmez
 let dinleme = null;       // [başlangıç, bitiş]: yalnız bu aralık çalınıyor
 let durdugu = null, durak = null; // "по фразам": en son hangi cümlede durduk, hangi cümleyi açacağız
 let atla = false, saat = 0, disarida = false;
-const ss = t => Math.floor(t / 60) + ':' + String(Math.floor(t % 60)).padStart(2, '0'), ARALIK = ss(S.bas) + '–' + ss(S.son);
-// sahnenin dışı: 0 reklam ya da yükleme demek, onu sayma
-const disi = t => !FR && t > 1 && (t < S.bas - 2 || t > S.son + 1.5);
+let gecis = false;        // başka videoya geçiliyor: yenisi çalmaya başlayana dek eskisinin olayları ve saati sayılmaz
+bolum = 0; kaldi = P[0].bas;
+const ss = t => Math.floor(t / 60) + ':' + String(Math.floor(t % 60)).padStart(2, '0'), ara = p => ss(p.bas) + '–' + ss(p.son);
+const TOPLAM = P.reduce((a, p) => a + p.son - p.bas, 0), ONCE = P.map((_, n) => P.slice(0, n).reduce((a, p) => a + p.son - p.bas, 0));
+// t saniyesi oynatıcıdaki videonun hangi bölümünde? 0 reklam ya da yükleme demek, onu sayma
+const neresi = t => P.find(p => p.video === yuklu && t >= p.bas - 2 && t <= p.son + 1.5);
+const disi = t => !FR && t > 1 && !neresi(t);
+const bitisik = (a, b) => b && a.video === b.video && b.bas - a.son < 1.6; // iki bölüm arasında boşluk yok
+const simdiki = (n, t) => { let c = null; for (const x of C) if (x.p === n && x.b <= t) c = x; return c || C.find(x => x.p === n) };
+// oynatıcıyı bölüm n, saniye t noktasına götür; cal: oradan çalmaya başla
+function konumla(n, t, cal) {
+  const v = P[n].video; bolum = n;
+  if (v !== yuklu) { yuklu = v; altyaziBakildi = false; gecis = cal; cal ? pl.loadVideoById({ videoId: v, startSeconds: t }) : pl.cueVideoById({ videoId: v, startSeconds: t }); return }
+  pl.seekTo(t, true); if (cal) pl.playVideo();
+}
 
 const h = (ad, oz, ...c) => {
   const e = document.createElement(ad);
@@ -51,41 +65,42 @@ window.TF = { h, sakin, dar, cizim }; // ödev bölümü (odev.js) de kullanıyo
 // ---- büyük kelime: sütuna tam sığan punto
 const olcek = document.createElement('canvas').getContext('2d');
 const YAZI = '800 100px "Inter Tight"';
-function sigdir(metin, en, enBuyuk) { olcek.font = YAZI; return Math.max(24, Math.min(enBuyuk, en / (olcek.measureText(metin).width - metin.length * 4.5 + 3) * 96)) }
+function sigdir(metin, en, enBuyuk) { olcek.font = YAZI; return Math.max(24, Math.min(enBuyuk, en / (olcek.measureText(metin).width - metin.length * 4.5 + 3 + (metin.split(' ').length - 1) * 8) * 96)) }
 function icEn(e) { const s = getComputedStyle(e); return e.clientWidth - parseFloat(s.paddingLeft) - parseFloat(s.paddingRight) }
-function buyuk(k, renkli) {
+function buyuk(k, renkli, oran = 1) {
   const e = h('div', { class: 'kelime', lang: 'tr', role: 'heading', 'aria-level': 2, 'aria-label': k.w }, renkli ? k.p.map(([harf, tur]) => h('span', { class: tur, style: harf[0] === ' ' ? 'margin-left:.25em' : null }, harf.trim())) : k.w);
-  e.style.fontSize = sigdir(k.w, icEn($('kagit')) * (renkli && k.p.length > 1 && dar.matches ? innerWidth < 350 ? .76 : .84 : 1), dar.matches ? 64 : innerWidth >= 1700 ? 96 : 80) + 'px';
+  e.style.fontSize = sigdir(k.w, icEn($('kagit')) * (renkli && k.p.length > 1 && dar.matches ? innerWidth < 350 ? .76 : .84 : 1), dar.matches ? 64 : innerWidth >= 1700 ? 96 : 80) * oran + 'px';
   return e;
 }
 
 function cizCanli() {
   $('canli').setAttribute('aria-hidden', String(!disarida));
   if (disarida) {
-    $('canli').replaceChildren(h('p', { class: 'dinliyoruz' }, 'Здесь объяснений нет.'), h('p', { class: 'ceviri' }, `Они есть только для отрывка ${ARALIK}.`), h('button', { class: 'tus', type: 'button', onclick: bastan }, 'Вернуться к отрывку'));
+    $('canli').replaceChildren(h('p', { class: 'dinliyoruz' }, 'Здесь объяснений нет.'), h('p', { class: 'ceviri' }, 'Они есть для отрывков ' + P.filter(p => p.video === yuklu).map(ara).join(', ') + '.'), h('button', { class: 'tus', type: 'button', onclick: don }, 'Вернуться к отрывку'));
     return;
   }
-  const durdur = h('p', { class: 'durdur' }, h('i', {}), 'Поставь на паузу, чтобы разобрать каждое слово');
-  const ipucu = dar.matches ? '' : h('p', { class: 'ipucu' }, 'Пробел: пауза. Стрелки: другое слово.');
+  const durdur = h('p', { class: 'durdur' }, h('i', {}), 'Поставь на паузу, чтобы разобрать фразу');
+  const ipucu = dar.matches ? '' : h('p', { class: 'ipucu' }, 'Пробел: пауза. Стрелки: другая фраза.');
   if (i < 0) { $('canli').replaceChildren(h('p', { class: 'dinliyoruz' }, 'Слушай. Слова сцены появятся здесь.'), durdur, ipucu); return }
-  const k = W[i];
-  $('canli').replaceChildren(h('div', { class: 'ust' }, h('p', { class: 'kim' }, k.kim)), buyuk(k, false), h('p', { class: 'ceviri' }, k.ru), durdur, ipucu);
+  const k = W[i], c = C[k.c];
+  $('canli').replaceChildren(h('div', { class: 'ust' }, h('p', { class: 'kim' }, k.kim)), buyuk(k, false), h('p', { class: 'ceviri' }, k.ru), h('p', { class: 'mana' }, c.m), durdur, ipucu);
 }
-function cizKagit(oynat) {
-  const k = W[i], kelime = buyuk(k, true), satirlar = h('div', { class: 'satirlar' }), o = S.kisi[k.kim], grup = C[k.c].l, geri = onceki(i), ileri = sonraki(i);
+function cizKagit(oynat, oran = 1) {
+  const k = W[i], c = C[k.c], kelime = buyuk(k, true, oran), satirlar = h('div', { class: 'satirlar' }), o = S.kisi[k.kim], grup = c.l, geri = C[c.c - 1], ileri = C[c.c + 1];
   const odak = $('kagit').contains(document.activeElement) ? document.activeElement.dataset.od : null;
   const ust = h('div', { class: 'ust' }, h('p', { class: 'kim' }, k.kim),
     !FR && h('button', { class: 'dinle', type: 'button', 'data-od': 'dinle', onclick: dinle, disabled: !hazir }, cizim(SES), 'Послушать'),
-    h('button', { class: 'yuv', type: 'button', 'data-od': 'geri', 'aria-label': 'Предыдущее слово', onclick: () => sec(geri), disabled: geri < 0 }, cizim(SOL)),
-    h('button', { class: 'yuv', type: 'button', 'data-od': 'ileri', 'aria-label': 'Следующее слово', onclick: () => sec(ileri), disabled: ileri < 0 }, cizim(SAG)));
+    h('button', { class: 'yuv', type: 'button', 'data-od': 'geri', 'aria-label': 'Предыдущая фраза', onclick: () => cumleAc(geri), disabled: !geri }, cizim(SOL)),
+    h('button', { class: 'yuv', type: 'button', 'data-od': 'ileri', 'aria-label': 'Следующая фраза', onclick: () => cumleAc(ileri), disabled: !ileri }, cizim(SAG)));
   const son = bitti && !FR && h('div', { class: 'bitti' }, h('p', {}, 'Сцена закончилась. Теперь собери её слова из частей.'), h('button', { class: 'tus', type: 'button', onclick: () => $('oyun').scrollIntoView({ behavior: sakin ? 'auto' : 'smooth' }) }, 'Собрать слова'));
-  const fraz = grup.length > 1 && h('div', { class: 'fraz', role: 'group', 'aria-label': 'Все слова этой фразы' }, h('small', {}, FR ? 'Слова:' : 'Слова фразы:'), grup.map(x => h('button', { type: 'button', lang: 'tr', class: x.kucuk ? 'az' : null, 'data-od': 'f' + x.j, 'aria-pressed': String(x.j === i), onclick: () => sec(x.j) }, x.w)));
+  const fraz = h('div', { class: 'cumle' }, h('p', { class: 'mana' }, c.m), c.yapi && h('p', { class: 'yapi' }, h('b', {}, 'Как построена: '), c.yapi),
+    grup.length > 1 && h('div', { class: 'fraz', role: 'group', 'aria-label': 'Все слова этой фразы' }, grup.map(x => h('button', { type: 'button', lang: 'tr', class: x.kucuk ? 'az' : null, 'data-od': 'f' + x.j, 'aria-pressed': String(x.j === i), onclick: () => sec(x.j) }, x.w))));
   const alt = [h('p', { class: 'toplam' }, k.ru),
     ...(k.kucuk ? [h('p', { class: 'neden' }, k.not)] : [
       h('h3', {}, o ? `Почему ${o} говорит именно так?` : 'Почему сказано именно так?'), h('p', { class: 'neden' }, k.neden),
       h('h3', {}, 'Если сказать иначе'), h('ul', { class: 'baska' }, k.baska.map(([w, a]) => h('li', {}, h('b', { lang: 'tr' }, w), h('span', {}, a)))),
       h('h3', {}, 'Звуки'), h('p', { class: 'ses' }, k.ses)]),
-    ileri >= 0 && h('button', { class: 'gec', type: 'button', onclick: () => sec(ileri) }, 'Дальше:', h('b', { lang: 'tr' }, W[ileri].w))].filter(Boolean);
+    ileri && h('button', { class: 'gec', type: 'button', onclick: () => cumleAc(ileri) }, 'Следующая фраза:', h('b', { lang: 'tr' }, acilis(ileri).w))].filter(Boolean);
   $('kagit').replaceChildren(...[ust, son, fraz, kelime, k.p.length > 1 && satirlar, ...alt].filter(Boolean));
   if (odak) $('kagit').querySelector(`[data-od="${odak}"]:not(:disabled)`)?.focus({ preventScroll: true });
   // Her parça, kelimedeki yerinin tam altına düşer
@@ -99,6 +114,8 @@ function cizKagit(oynat) {
     satirlar.append(r);
     return { r, harfEl, anlamEl };
   });
+  // dar ekranda bir parçanın anlamı yanına sığmadıysa kelimeyi biraz küçült
+  if (oran > .6 && parca.some(({ anlamEl }) => anlamEl.scrollWidth > anlamEl.clientWidth + 1)) return cizKagit(oynat, oran * .9);
   if (!oynat || sakin) return;
   parca.forEach(({ r, harfEl, anlamEl }, n) => {
     const gec = 200 + n * 110;
@@ -109,24 +126,36 @@ function cizKagit(oynat) {
   alt.forEach((e, n) => e.animate([{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'none' }], { duration: 380, delay: bekle + n * 35, easing: 'ease-out', fill: 'backwards' }));
 }
 function cizSerit() {
-  // senaryo gibi: her konuşma kendi satırında, solda konuşanın adı. Burada yalnız ana kelimeler; hepsi aşağıdaki listede
-  const turlar = [];
-  for (const k of K) { if (turlar.at(-1)?.kim !== k.kim) turlar.push({ kim: k.kim, k: [] }); turlar.at(-1).k.push(k) }
-  $('serit').replaceChildren(...turlar.map(t => h('div', { class: 'tur' }, h('small', {}, t.kim), h('div', {}, t.k.map(k => h('button', { type: 'button', lang: 'tr', 'data-j': k.j, onclick: () => sec(k.j) }, k.w))))),
-    h('button', { class: 'tumu', type: 'button', onclick: () => kaydir($('sozluk')) }, `Все слова ${FR ? 'на этой странице' : 'сцены'}: ${new Set(W.map(x => x.w)).size}`));
+  // sahnenin bütün cümleleri, bölüm bölüm: saniyesi, öne çıkan kelimesi, anlamı
+  const satir = c => h('li', {}, h('button', { type: 'button', 'data-c': c.c, onclick: () => cumleAc(c) }, !FR && h('time', {}, ss(c.b)), h('b', { lang: 'tr' }, acilis(c).w), h('span', {}, c.m)));
+  const bolumler = P.map(p => h('details', { class: 'bolum', 'data-p': p.n, open: !dar.matches },
+    h('summary', {}, h('i', {}, P.length > 1 ? p.n + 1 : ''), h('b', {}, p.ad), !FR && h('small', {}, ara(p))), h('ol', {}, C.filter(c => c.p === p.n).map(satir))));
+  $('serit').replaceChildren(h('div', { class: 'seritBas' }, h('h2', {}, FR ? 'Фразы' : 'Вся сцена по фразам'),
+    h('button', { class: 'tumu', type: 'button', onclick: () => kaydir($('sozluk')) }, 'Все слова: ' + new Set(W.map(x => x.w)).size)), h('div', { class: 'liste', id: 'liste' }, bolumler));
 }
-const isaretle = () => { const j = i < 0 ? -1 : W[i].kucuk ? -1 : bul(W[i].w); for (const x of hepsi('#serit [data-j]')) x.setAttribute('aria-current', +x.dataset.j === j); for (const x of hepsi('#sozluk [data-w]')) x.setAttribute('aria-current', i >= 0 && x.dataset.w === W[i].w) };
+let isaretli = -1;
+function isaretle() {
+  const c = i < 0 || disarida ? -1 : W[i].c;
+  for (const x of hepsi('#sozluk [data-w]')) x.setAttribute('aria-current', i >= 0 && x.dataset.w === W[i].w);
+  if (c === isaretli) return; isaretli = c;
+  for (const x of hepsi('#serit [data-c]')) x.setAttribute('aria-current', +x.dataset.c === c);
+  const e = c >= 0 && $('serit').querySelector(`[data-c="${c}"]`), l = $('liste'); if (!e) return;
+  e.closest('details').open = true;
+  // yalnız listenin içini kaydır, sayfa yerinde kalsın
+  if (l.scrollHeight > l.clientHeight + 4) { const r = e.getBoundingClientRect(), q = l.getBoundingClientRect(); if (r.top < q.top + 34 || r.bottom > q.bottom - 34) l.scrollTo({ top: l.scrollTop + r.top - q.top - l.clientHeight * .38, behavior: sakin ? 'auto' : 'smooth' }) }
+}
 function dugme() {
+  const c = i < 0 ? 0 : W[i].c;
   for (const b of hepsi('[data-is=oynat]')) { b.disabled = !hazir; b.textContent = oynuyor && !dinleme ? 'Пауза' : bitti ? 'Смотреть ещё раз' : izlendi ? 'Дальше' : FR ? 'Смотреть трейлер' : 'Смотреть сцену' }
   for (const b of hepsi('[data-is=bastan]')) b.hidden = !izlendi;
-  for (const b of hepsi('[data-is=geri]')) b.disabled = onceki(i) < 0;
-  for (const b of hepsi('[data-is=ileri]')) b.disabled = sonraki(i) < 0;
+  for (const b of hepsi('[data-is=geri]')) b.disabled = c < 1;
+  for (const b of hepsi('[data-is=ileri]')) b.disabled = c >= C.length - 1;
   document.body.classList.toggle('dinliyor', !!dinleme);
 }
 const kaydir = (e, blok) => e.scrollIntoView({ behavior: sakin ? 'auto' : 'smooth', block: blok || 'start' });
 // yeni kelime ekranın dışında kaldıysa başına git (telefonda: üstte sabit duran videonun hemen altına)
-function kelimeyeGit() {
-  const r = $('kagit').querySelector('.kelime').getBoundingClientRect(), ust = dar.matches ? $('film').offsetHeight : 0;
+function kelimeyeGit(ne) {
+  const r = $('kagit').querySelector(ne).getBoundingClientRect(), ust = dar.matches ? $('film').offsetHeight : 0;
   if (r.top >= ust && r.top < innerHeight - 140) return;
   scrollTo({ top: $('sag').getBoundingClientRect().top + scrollY - ust, behavior: sakin ? 'auto' : 'smooth' });
 }
@@ -134,69 +163,82 @@ function kelimeyeGit() {
 // ---- hareketler
 function ac(oynat = true) { if (i < 0) i = acilis(C[0]).j; cizKagit(oynat); $('ilk').classList.add('durdu'); isaretle() }
 function kapat() { if (FR) return; cizCanli(); $('ilk').classList.remove('durdu'); isaretle() }
+const cumleAc = c => c && sec(acilis(c).j);
 function sec(n) {
   if (!(n >= 0 && n < W.length)) return;
-  const ayniCumle = FR || (!oynuyor && i >= 0 && W[n].c === W[i].c);
+  const ayniCumle = FR || (!oynuyor && !disarida && i >= 0 && W[n].c === W[i].c);
   i = n; if (!FR) { dinleme = null; bitti = false } disarida = false;
   if (!ayniCumle) { // başka cümle: video da o ana gitsin
-    kaldi = C[W[n].c].b; durdugu = null; ilerlet(kaldi);
-    if (basladi) { if (oynuyor) { atla = true; pl.pauseVideo() } pl.seekTo(kaldi, true) }
+    const c = C[W[n].c]; kaldi = c.b; durdugu = null;
+    if (basladi || (hazir && P[c.p].video !== yuklu)) { if (oynuyor) { atla = true; pl.pauseVideo() } konumla(c.p, kaldi, false) } else bolum = c.p;
+    ilerlet(kaldi);
   }
-  ac(); dugme(); kelimeyeGit();
+  ac(); dugme(); kelimeyeGit(ayniCumle ? '.kelime' : '.cumle');
 }
 function dinle() {
   if (!hazir) return;
   if (oynuyor && dinleme) { pl.pauseVideo(); return }
-  dinleme = W[i].dinle; basladi = true;
-  pl.seekTo(dinleme[0], true); pl.playVideo(); dugme();
+  const c = C[W[i].c]; dinleme = [c.b, c.s]; basladi = true;
+  konumla(c.p, c.b, true); dugme();
 }
 function oynat() {
   if (!hazir) return;
-  if (oynuyor && !dinleme) { pl.pauseVideo(); return }
+  if (oynuyor && !dinleme) { gecis ? pl.playVideo() : pl.pauseVideo(); return }
   dinleme = null; disarida = false;
-  if (bitti || kaldi >= S.son - .4) { kaldi = S.bas; bitti = false; durdugu = null }
-  if (!FR && kaldi < Z[0].t) i = -1;
-  if (!basladi || Math.abs((pl.getCurrentTime?.() || 0) - kaldi) > .35) pl.seekTo(kaldi, true);
-  basladi = izlendi = true;
-  pl.playVideo(); kapat(); dugme();
+  if (bitti || (bolum === P.length - 1 && kaldi >= P[bolum].son - .3)) { bolum = 0; kaldi = P[0].bas; bitti = false; durdugu = null }
+  if (!FR && bolum === 0 && kaldi <= P[0].bas) i = kaldi < C[0].b - .1 ? -1 : acilis(C[0]).j;
+  const basla = !basladi; basladi = izlendi = true;
+  if (P[bolum].video !== yuklu || basla || Math.abs((pl.getCurrentTime?.() || 0) - kaldi) > .35) konumla(bolum, kaldi, true); else pl.playVideo();
+  kapat(); dugme();
   if (dar.matches) kaydir($('film'));
 }
-function bastan() { disarida = false; kaldi = S.bas; bitti = false; durdugu = null; dinleme = null; if (oynuyor) { pl.seekTo(kaldi, true); if (!FR) i = -1; kapat() } else oynat() }
-const ilerlet = t => { $('ilerleme').style.width = Math.max(0, Math.min(1, (t - S.bas) / (S.son - S.bas))) * 100 + '%' };
+function bastan() { disarida = false; bitti = false; durdugu = null; dinleme = null; bolum = 0; kaldi = P[0].bas; if (!FR) i = -1; if (oynuyor) { konumla(0, kaldi, true); kapat() } else oynat() }
+// sahnenin dışına kaçıldı: kaldığı cümleye dön
+function don() { disarida = false; if (oynuyor) { konumla(bolum, kaldi, true); kapat() } else oynat() }
+const ilerlet = t => { $('ilerleme').style.width = Math.max(0, Math.min(1, (ONCE[bolum] + Math.max(0, Math.min(t, P[bolum].son) - P[bolum].bas)) / TOPLAM)) * 100 + '%' };
 
 function tik() {
   const t = pl.getCurrentTime?.() || 0;
-  if (!oynuyor || (t <= 1 && S.bas > 1)) return; // reklam ya da yükleme
+  if (!oynuyor || gecis || (t <= 1 && P[bolum].bas > 1)) return; // reklam ya da yükleme
   if (dinleme) { if (t >= dinleme[1]) pl.pauseVideo(); return }
+  if (FR) { kaldi = t; ilerlet(t); return }
   const d = disi(t);
   if (d !== disarida) { disarida = d; kapat() }
   if (disarida) return;
+  if (P[bolum].video !== yuklu || t < P[bolum].bas - 2 || t > P[bolum].son + 1.5) bolum = neresi(t).n; // kullanıcı YouTube çubuğundan başka bölüme atladı
+  const p = P[bolum], ileri = P[bolum + 1];
   kaldi = t; ilerlet(t);
-  if (t >= S.son && !bitti) { bitti = true; if (ayar.oto && durdugu !== C.at(-1)) durak = durdugu = C.at(-1); pl.pauseVideo(); return } // yavaş cihazda son cümlenin sonu kaçarsa
-  if (ayar.oto && !FR) {
-    let c = null; for (const x of C) if (t >= x.s && t < x.s + .9) c = x;
+  if (ayar.oto) {
+    let c = null; for (const x of C) if (x.p === bolum && t >= x.s && t < x.s + .9) c = x;
+    const son = C.findLast(x => x.p === bolum); if (!c && t >= p.son && durdugu !== son) c = son; // yavaş cihazda son cümlenin sonu kaçarsa
     if (c && c !== durdugu) { durdugu = c; durak = c; if (c === C.at(-1)) bitti = true; pl.pauseVideo(); return }
   }
-  let n = -1;
-  for (const z of Z) if (z.t <= t + .1) n = z.j;
-  if (n >= 0 && n !== i) { i = n; cizCanli(); isaretle(); dugme(); if (!sakin) $('canli').querySelector('.kelime')?.animate([{ opacity: 0, transform: 'translateY(.18em)' }, { opacity: 1, transform: 'none' }], { duration: 220, easing: 'ease-out' }) }
+  if (t >= p.son) {
+    if (!ileri) { if (!bitti) { bitti = true; pl.pauseVideo() } return }
+    if (bitisik(p, ileri)) bolum++; else { kaldi = ileri.bas; konumla(ileri.n, kaldi, true); return } // konuşmasız arayı atla
+  }
+  // o anda söylenen cümle; içinde ana kelimeler sırası geldikçe belirir
+  const c = simdiki(bolum, t + .1); if (!(c.b <= t + .1) && i < 0) return;
+  const n = (c.l.filter(x => x.ana && x.t <= t + .1).at(-1) || acilis(c)).j;
+  if (n !== i) { i = n; cizCanli(); isaretle(); dugme(); if (!sakin) $('canli').querySelector('.kelime')?.animate([{ opacity: 0, transform: 'translateY(.18em)' }, { opacity: 1, transform: 'none' }], { duration: 220, easing: 'ease-out' }) }
 }
 // durunca: o anda söylenen cümle açılsın, içinde en son söylenen ana kelime seçili olsun
 function duruncaSec() {
   if (durak) { i = acilis(durak).j; durak = null; return }
-  const t = pl.getCurrentTime?.() || kaldi; let c = C[0]; for (const x of C) if (x.b <= t + .05) c = x;
+  const t = pl.getCurrentTime?.() || kaldi, c = simdiki(bolum, t + .05);
   if (i >= 0 && W[i].c === c.c) return;
-  const soylenen = c.l.filter(x => x.ana && x.t <= t + .1).at(-1); i = (soylenen || acilis(c)).j;
+  i = (c.l.filter(x => x.ana && x.t <= t + .1).at(-1) || acilis(c)).j;
 }
 function durumDegisti({ data }) {
   if (data === 1) {
-    oynuyor = true; clearInterval(saat); saat = setInterval(tik, 80); altyaziAc();
-    if (!dinleme) { basladi = izlendi = true; if (!FR && (pl.getCurrentTime?.() || 0) < Z[0].t) i = -1; kapat() }
+    gecis = false; oynuyor = true; clearInterval(saat); saat = setInterval(tik, 80); altyaziAc();
+    if (!dinleme) { basladi = izlendi = true; kapat() }
   }
   if (data === 2 || data === 0) {
+    if (gecis) return;
     oynuyor = false; clearInterval(saat);
     if (!dinleme && !atla) disarida = disi(pl.getCurrentTime?.() || 0);
-    if (dinleme) { dinleme = null; pl.seekTo(kaldi, true) } // tek kelime dinlendi: sahne kaldığı yere dönsün
+    if (dinleme) { dinleme = null; pl.seekTo(kaldi, true) } // tek cümle dinlendi: sahne kaldığı yere dönsün
     else if (atla) atla = false;
     else if (disarida) kapat();
     else if (!FR) { duruncaSec(); ac() }
@@ -207,15 +249,15 @@ function durumDegisti({ data }) {
 // Yalnız ilk sefer: kullanıcı altyazıyı sonra kapatırsa yeniden açmayalım
 let altyaziBakildi = false;
 function altyaziAc() {
-  if (altyaziBakildi || FR) return; altyaziBakildi = true;
+  if (altyaziBakildi || FR) return; altyaziBakildi = true; hiz(); // yeni videoda hız da sıfırlanıyor
   for (const ms of [300, 1600]) setTimeout(() => { try { if (pl.getOption?.('captions', 'track')?.languageCode) return; pl.loadModule?.('captions'); pl.setOption?.('captions', 'track', { languageCode: 'tr' }) } catch { } }, ms);
 }
 const hiz = () => { if (hazir) pl.setPlaybackRate?.(ayar.yavas ? .75 : 1) };
 
 window.onYouTubeIframeAPIReady = () => {
-  pl = new YT.Player('video', { host: 'https://www.youtube-nocookie.com', width: '100%', height: '100%', videoId: S.video,
-    playerVars: { start: S.bas, cc_load_policy: 1, cc_lang_pref: 'tr', hl: 'ru', rel: 0, playsinline: 1, fs: 0, iv_load_policy: 3, origin: location.origin },
-    events: { onReady: () => { hazir = true; hiz(); dugme(); for (const b of hepsi('.dinle')) b.disabled = false }, onStateChange: durumDegisti,
+  pl = new YT.Player('video', { host: 'https://www.youtube-nocookie.com', width: '100%', height: '100%', videoId: P[0].video,
+    playerVars: { start: Math.floor(P[0].bas), cc_load_policy: 1, cc_lang_pref: 'tr', hl: 'ru', rel: 0, playsinline: 1, fs: 0, iv_load_policy: 3, origin: location.origin },
+    events: { onReady: () => { hazir = true; hiz(); dugme(); if (P[bolum].video !== yuklu) konumla(bolum, kaldi, false); for (const b of hepsi('.dinle')) b.disabled = false }, onStateChange: durumDegisti,
       onError: () => { $('kusur').textContent = 'YouTube сейчас не показывает это видео. Слова сцены можно открыть и без него.'; $('kusur').hidden = false } } });
 };
 
@@ -223,7 +265,7 @@ window.onYouTubeIframeAPIReady = () => {
 $('sozlukAc')?.addEventListener('click', e => { $('sozluk').classList.add('acik'); e.currentTarget.remove() });
 
 // ---- собери слово
-const Q = K.filter(k => k.y);
+const Q = (l => { const n = Math.min(12, l.length); return l.filter((_, x) => Math.floor(x * n / l.length) !== Math.floor((x - 1) * n / l.length)) })(K.filter(k => k.y)); // en çok 12 kelime, sahneye yayılmış
 let q = 0, taslar = [], secim = [];
 const birlesik = () => secim.map(n => taslar[n].h).join('');
 function kar(a) { for (let n = a.length - 1; n > 0; n--) { const m = Math.floor(Math.random() * (n + 1)); [a[n], a[m]] = [a[m], a[n]] } return a }
@@ -257,7 +299,8 @@ function koy(n) {
 }
 
 // ---- düğmeler, kısayollar, kaydırma
-for (const b of hepsi('[data-is]')) b.onclick = { oynat, bastan, geri: () => sec(onceki(i)), ileri: () => sec(sonraki(i)) }[b.dataset.is];
+const yanCumle = n => cumleAc(C[(i < 0 ? 0 : W[i].c) + n]);
+for (const b of hepsi('[data-is]')) b.onclick = { oynat, bastan, geri: () => yanCumle(-1), ileri: () => yanCumle(1) }[b.dataset.is];
 for (const b of hepsi('.cubuk [data-is=geri]')) b.append(cizim(SOL));
 for (const b of hepsi('.cubuk [data-is=ileri]')) b.append(cizim(SAG));
 for (const [id, ad] of [['oto', 'oto'], ['yavas', 'yavas']]) { $(id).checked = ayar[ad]; $(id).onchange = e => { ayar[ad] = e.target.checked; durdugu = null; hiz(); try { localStorage.setItem(KAYIT, JSON.stringify(ayar)) } catch { } } }
@@ -267,11 +310,11 @@ addEventListener('keydown', e => {
   // yalnız sahne ekrandayken: aşağıda ödev yazarken ok tuşları sahneye gitmesin
   if (e.target.closest?.('input,textarea,select') || $('ilk').getBoundingClientRect().bottom < innerHeight * .4) return;
   if (e.key === ' ' && !e.target.closest?.('button,a,label')) { e.preventDefault(); oynat() }
-  if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') sec(e.key === 'ArrowRight' ? sonraki(i) : onceki(i));
+  if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') yanCumle(e.key === 'ArrowRight' ? 1 : -1);
 });
 let bx = 0, by = 0;
 $('kagit').addEventListener('touchstart', e => { bx = e.touches[0].clientX; by = e.touches[0].clientY }, { passive: true });
-$('kagit').addEventListener('touchend', e => { const dx = e.changedTouches[0].clientX - bx, dy = e.changedTouches[0].clientY - by; if (Math.abs(dx) > 60 && Math.abs(dy) < 45) sec(dx < 0 ? sonraki(i) : onceki(i)) }, { passive: true });
+$('kagit').addEventListener('touchend', e => { const dx = e.changedTouches[0].clientX - bx, dy = e.changedTouches[0].clientY - by; if (Math.abs(dx) > 60 && Math.abs(dy) < 45) yanCumle(dx < 0 ? 1 : -1) }, { passive: true });
 // YouTube kuralı: oynatıcı görünmüyorken çalmaya devam etmesin
 new IntersectionObserver(([g]) => { if (oynuyor && g.intersectionRatio < .5) pl.pauseVideo() }, { threshold: [0, .25, .5, .75] }).observe($('film'));
 // sol sütun ekrandan uzunsa, kaydırınca alt kısmı da görünsün
