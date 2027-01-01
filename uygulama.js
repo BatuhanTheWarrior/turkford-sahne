@@ -1,6 +1,6 @@
 'use strict';
 // Sahne oynarken sağda söylenen kelime ve cümlenin anlamı görünür; video durunca cümle açılır: anlamı, yapısı, bütün kelimeleri.
-// Solda sahnenin bütün cümleleri bölüm bölüm durur. Bölümler başka videodan da olabilir.
+// Videonun altında bölüm düğmeleri, sayfanın aşağısında bütün cümlelerin listesi var. Bölümler başka videodan da olabilir.
 // Veri: veri/<dizi>.js (yapim/sahne-yaz.mjs üretir) ve veri/sozluk.js (ortak küçük kelimeler)
 // fragman: altyazısız video, kelimelerin zamanı yok, sağdaki kâğıt hep açık kalır
 (() => {
@@ -125,24 +125,25 @@ function cizKagit(oynat, oran = 1) {
   const bekle = parca.length ? 340 + parca.length * 110 : 60;
   alt.forEach((e, n) => e.animate([{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'none' }], { duration: 380, delay: bekle + n * 35, easing: 'ease-out', fill: 'backwards' }));
 }
-function cizSerit() {
-  // sahnenin bütün cümleleri, bölüm bölüm: saniyesi, öne çıkan kelimesi, anlamı
-  const satir = c => h('li', {}, h('button', { type: 'button', 'data-c': c.c, onclick: () => cumleAc(c) }, !FR && h('time', {}, ss(c.b)), h('b', { lang: 'tr' }, acilis(c).w), h('span', {}, c.m)));
-  const bolumler = P.map(p => h('details', { class: 'bolum', 'data-p': p.n, open: !dar.matches },
-    h('summary', {}, h('i', {}, P.length > 1 ? p.n + 1 : ''), h('b', {}, p.ad), !FR && h('small', {}, ara(p))), h('ol', {}, C.filter(c => c.p === p.n).map(satir))));
-  $('serit').replaceChildren(h('div', { class: 'seritBas' }, h('h2', {}, FR ? 'Фразы' : 'Вся сцена по фразам'),
-    h('button', { class: 'tumu', type: 'button', onclick: () => kaydir($('sozluk')) }, 'Все слова: ' + new Set(W.map(x => x.w)).size)), h('div', { class: 'liste', id: 'liste' }, bolumler));
+// videonun altında: bölüm düğmeleri, basınca sahne oradan oynar. Tek bölümlü sahnede gerek yok
+function cizBolumler() {
+  if (P.length < 2) { $('bolumler').remove(); return }
+  $('bolumler').replaceChildren(h('p', {}, 'Выбери часть сцены:'), h('ol', {}, P.map(p => h('li', {}, h('button', { type: 'button', 'data-p': p.n, onclick: () => bolumdenOynat(p.n) }, h('i', {}, String(p.n + 1)), h('span', {}, p.ad))))));
 }
-let isaretli = -1;
+// sayfanın aşağısında: sahnenin bütün cümleleri. Bölümler kapalı durur, açılınca yalnız o bölümün cümleleri görünür
+function cizSerit() {
+  const satir = c => h('li', {}, h('button', { type: 'button', 'data-c': c.c, onclick: () => cumleAc(c) }, h('span', {}, c.m), c.l.some(x => x.ana) && h('b', { lang: 'tr' }, acilis(c).w)));
+  const kart = p => h('details', { class: 'bolum', 'data-p': p.n, open: P.length < 2 }, h('summary', {}, P.length > 1 && h('i', {}, String(p.n + 1)), h('b', {}, p.ad)), h('ol', {}, C.filter(c => c.p === p.n).map(satir)));
+  const yari = P.length > 1 ? Math.ceil(P.length / 2) : 1;
+  $('liste').replaceChildren(...[P.slice(0, yari), P.slice(yari)].filter(l => l.length).map(l => h('div', {}, l.map(kart))));
+}
+let isaretli = -1, dokundu = false; // dokundu: kullanıcı daha hiçbir şeye basmadıysa bölüm işaretlenmez
 function isaretle() {
   const c = i < 0 || disarida ? -1 : W[i].c;
+  for (const x of hepsi('[data-p]')) { const simdi = dokundu && !disarida && +x.dataset.p === bolum; x.matches('button') ? x.setAttribute('aria-current', simdi) : x.classList.toggle('simdi', simdi) }
   for (const x of hepsi('#sozluk [data-w]')) x.setAttribute('aria-current', i >= 0 && x.dataset.w === W[i].w);
   if (c === isaretli) return; isaretli = c;
   for (const x of hepsi('#serit [data-c]')) x.setAttribute('aria-current', +x.dataset.c === c);
-  const e = c >= 0 && $('serit').querySelector(`[data-c="${c}"]`), l = $('liste'); if (!e) return;
-  e.closest('details').open = true;
-  // yalnız listenin içini kaydır, sayfa yerinde kalsın
-  if (l.scrollHeight > l.clientHeight + 4) { const r = e.getBoundingClientRect(), q = l.getBoundingClientRect(); if (r.top < q.top + 34 || r.bottom > q.bottom - 34) l.scrollTo({ top: l.scrollTop + r.top - q.top - l.clientHeight * .38, behavior: sakin ? 'auto' : 'smooth' }) }
 }
 function dugme() {
   const c = i < 0 ? 0 : W[i].c;
@@ -167,7 +168,7 @@ const cumleAc = c => c && sec(acilis(c).j);
 function sec(n) {
   if (!(n >= 0 && n < W.length)) return;
   const ayniCumle = FR || (!oynuyor && !disarida && i >= 0 && W[n].c === W[i].c);
-  i = n; if (!FR) { dinleme = null; bitti = false } disarida = false;
+  i = n; dokundu = true; if (!FR) { dinleme = null; bitti = false } disarida = false;
   if (!ayniCumle) { // başka cümle: video da o ana gitsin
     const c = C[W[n].c]; kaldi = c.b; durdugu = null;
     if (basladi || (hazir && P[c.p].video !== yuklu)) { if (oynuyor) { atla = true; pl.pauseVideo() } konumla(c.p, kaldi, false) } else bolum = c.p;
@@ -187,10 +188,16 @@ function oynat() {
   dinleme = null; disarida = false;
   if (bitti || (bolum === P.length - 1 && kaldi >= P[bolum].son - .3)) { bolum = 0; kaldi = P[0].bas; bitti = false; durdugu = null }
   if (!FR && bolum === 0 && kaldi <= P[0].bas) i = kaldi < C[0].b - .1 ? -1 : acilis(C[0]).j;
-  const basla = !basladi; basladi = izlendi = true;
+  const basla = !basladi; basladi = izlendi = dokundu = true;
   if (P[bolum].video !== yuklu || basla || Math.abs((pl.getCurrentTime?.() || 0) - kaldi) > .35) konumla(bolum, kaldi, true); else pl.playVideo();
   kapat(); dugme();
   if (dar.matches) kaydir($('film'));
+}
+// bölüm düğmesi: o bölümün başından oynat. YouTube açılmadıysa bölümün ilk cümlesini göster
+function bolumdenOynat(n) {
+  const ilk = C.find(c => c.p === n); if (!hazir) return cumleAc(ilk);
+  dinleme = null; disarida = bitti = false; durdugu = durak = null; bolum = n; kaldi = P[n].bas; i = kaldi < ilk.b - .1 ? -1 : acilis(ilk).j;
+  basladi = izlendi = dokundu = true; konumla(n, kaldi, true); ilerlet(kaldi); kapat(); dugme();
 }
 function bastan() { disarida = false; bitti = false; durdugu = null; dinleme = null; bolum = 0; kaldi = P[0].bas; if (!FR) i = -1; if (oynuyor) { konumla(0, kaldi, true); kapat() } else oynat() }
 // sahnenin dışına kaçıldı: kaldığı cümleye dön
@@ -215,7 +222,7 @@ function tik() {
   }
   if (t >= p.son) {
     if (!ileri) { if (!bitti) { bitti = true; pl.pauseVideo() } return }
-    if (bitisik(p, ileri)) bolum++; else { kaldi = ileri.bas; konumla(ileri.n, kaldi, true); return } // konuşmasız arayı atla
+    if (bitisik(p, ileri)) { bolum++; isaretle() } else { kaldi = ileri.bas; konumla(ileri.n, kaldi, true); isaretle(); return } // konuşmasız arayı atla
   }
   // o anda söylenen cümle; içinde ana kelimeler sırası geldikçe belirir
   const c = simdiki(bolum, t + .1); if (!(c.b <= t + .1) && i < 0) return;
@@ -325,7 +332,7 @@ if (FR) for (const a of hepsi('.anahtar')) a.hidden = true;
 let gec = 0;
 addEventListener('resize', () => { clearTimeout(gec); gec = setTimeout(() => { $('ilk').classList.contains('durdu') ? cizKagit(false) : cizCanli(); cizOyun() }, 120) });
 
-cizSerit();
+cizBolumler(); cizSerit();
 // başka sayfadan gelen bağlantı: adresin sonundaki #kelime o kelimeyi açar
 const adres = () => { let w = ''; try { w = decodeURIComponent(location.hash.slice(1)) } catch { } return bul(w) };
 addEventListener('hashchange', () => { const n = adres(); if (n >= 0) { sec(n); kaydir($('sahne')) } });
