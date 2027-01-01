@@ -22,7 +22,9 @@ BOL.forEach((b, x) => b.al.forEach((g, y) => {
   if (g.tur === 'bosluk' && !g.banka) { const l = [...g.k.map(k => k.w), ...g.fazla]; g.banka = karis(l.length, t).map(i => l[i]) }
   if (g.tur === 'harf' || g.tur === 'cumle') g.k.forEach((k, i) => { k.s ||= karis(k.w.length, t + i * 3); k.da ||= [] });
 }));
-const A = BOL.flatMap((b, s) => b.al.map((g, n) => ({ ...g, s, no: `1.${n + 1}` }))), SON = BOL.length, KONUS = A.findIndex(g => g.tur === 'konus');
+const A = BOL.flatMap((b, s) => b.al.map((g, n) => ({ ...g, s, no: `1.${n + 1}` }))), SON = BOL.length, SESLI = A.map((g, a) => g.tur === 'konus' ? a : -1).filter(a => a >= 0);
+// Ekrandaki sıra: ses bölümü (once: true) verinin sonunda durur ama en başta gösterilir, gözden kaçmasın
+const SIRA = [...BOL.keys()].sort((x, y) => !!BOL[y].once - !!BOL[x].once || x - y), komsu = y => [...SIRA, SON][[...SIRA, SON].indexOf(D.s) + y];
 window.ODEV = A; // denetim betiği okusun
 
 // ---- çizimler: hepsi bizim
@@ -53,11 +55,11 @@ const ikon = ad => sablon(`<svg class="ik" viewBox="0 0 ${IKON[ad][0]}" aria-hid
 
 // ---- kayıt: sayfa yenilenince cevaplar durur, sekme kapanınca silinir
 const KAYIT = 'turkford-odev-' + S.video;
-const bos = () => ({ s: 0, gitti: false, t: A.map(g => ({ iz: [], sec: g.sag ? [...g.sag] : g.tur === 'sira' ? [...g.dizi] : [], son: [], v: '', sn: 0 })) });
+const bos = () => ({ s: SIRA[0], gitti: false, t: A.map(g => ({ iz: [], sec: g.sag ? [...g.sag] : g.tur === 'sira' ? [...g.dizi] : [], son: [], v: '', sn: 0 })) });
 let D = bos();
-try { const s = JSON.parse(sessionStorage.getItem(KAYIT)); if (s?.t?.length === A.length) { D = s; D.t[KONUS].v = sessionStorage.getItem(KAYIT + '-ses') || '' } } catch { }
+try { const s = JSON.parse(sessionStorage.getItem(KAYIT)); if (s?.t?.length === A.length) { D = s; for (const a of SESLI) D.t[a].v = sessionStorage.getItem(KAYIT + '-ses' + a) || '' } } catch { }
 function kaydet() {
-  try { sessionStorage.setItem(KAYIT, JSON.stringify({ ...D, t: D.t.map((t, a) => a === KONUS ? { ...t, v: '' } : t) })); sessionStorage.setItem(KAYIT + '-ses', D.t[KONUS].v) } catch { }
+  try { sessionStorage.setItem(KAYIT, JSON.stringify({ ...D, t: D.t.map((t, a) => SESLI.includes(a) ? { ...t, v: '' } : t) })); for (const a of SESLI) sessionStorage.setItem(KAYIT + '-ses' + a, D.t[a].v) } catch { }
 }
 const yanlis = s => (s || '').split('e').length - 1;
 const dogru = (a, i) => (D.t[a].iz[i] || '').endsWith('r');
@@ -184,39 +186,46 @@ const CIZ = {
   metin: (g, t) => { const sayi = v => [String(v.length), String(v.trim() ? v.trim().split(/\s+/).length : 0)], [c, k] = sayi(t.v), n1 = h('b', {}, c), n2 = h('b', {}, k);
     const y = h('textarea', { id: 'odevMetin', lang: 'tr', class: D.gitti && t.v ? 'bekler2' : '', readonly: D.gitti, maxlength: 1000, placeholder: 'Напишите что-нибудь...', 'aria-label': 'Письменный ответ', spellcheck: 'false', oninput: e => { t.v = e.target.value; kaydet(); [n1.textContent, n2.textContent] = sayi(t.v) } });
     y.value = t.v; return [h('p', { class: 'ne' }, g.ne), h('div', { class: 'harfSay' }, 'Символов: ', n1, h('span', { class: 'ayr' }), 'Слов: ', n2), y] },
-  konus: (g, t) => [h('p', { class: 'ne', lang: 'tr' }, g.w.join(', ')),
-    t.v && !kayit && h('div', { class: 'calar' + (D.gitti ? ' bekler2' : '') }, h('span', { class: 'cs', id: 'calSure' }, `0:00 / ${sn(t.sn)}`), h('button', { type: 'button', id: 'odevCal', 'data-od': 'p', 'aria-label': calan ? 'Пауза' : 'Послушать запись', onclick: cal }, ikon(calan ? 'dur' : 'cal')), ikon('hop'), h('span', { class: 'cb' }, h('i', { id: 'calCubuk' }))),
-    !D.gitti && h('button', { class: 'mik' + (kayit ? ' kayitta' : ''), type: 'button', 'data-od': 'k', onclick: kaydaBasla }, ikon(kayit ? 'kare' : 'mik'), h('span', {}, kayit ? 'Остановить запись' : t.v ? 'Записать заново' : 'Начать запись'), h('small', { id: 'odevSure' }, kayit ? '0:00' : sn(g.sure))),
-    h('p', { class: 'hata', id: 'odevHata', role: 'alert', hidden: true })]
+  // okunacak kelime ve cümleler (w, c) ya da sesli cevaplanacak soru (soru, ne: Rusçası, basla: nasıl başlanır)
+  konus: (g, t, a) => { const kayitta = kayit?.a === a, calyor = calan?.a === a; return [
+    g.soru && h('p', { class: 'sesSoru', lang: 'tr' }, g.soru), g.ne && h('p', { class: 'ne' }, g.ne), g.basla && h('p', { class: 'ne basla' }, 'Можно начать так: ', h('b', { lang: 'tr' }, g.basla)),
+    g.w && h('p', { class: 'ne', lang: 'tr' }, g.w.join(', ')), ...(g.c || []).map(x => h('p', { class: 'ne', lang: 'tr' }, x)),
+    t.v && !kayitta && h('div', { class: 'calar' + (D.gitti ? ' bekler2' : '') }, h('span', { class: 'cs' }, `0:00 / ${sn(t.sn)}`), h('button', { type: 'button', class: 'odevCal', 'data-od': 'p', 'aria-label': calyor ? 'Пауза' : 'Послушать запись', onclick: () => cal(a) }, ikon(calyor ? 'dur' : 'cal')), ikon('hop'), h('span', { class: 'cb' }, h('i', {}))),
+    !D.gitti && h('button', { class: 'mik' + (kayitta ? ' kayitta' : ''), type: 'button', 'data-od': 'k', disabled: !!kayit && !kayitta, onclick: () => kaydaBasla(a) }, ikon(kayitta ? 'kare' : 'mik'), h('span', {}, kayitta ? 'Остановить запись' : t.v ? 'Записать заново' : 'Начать запись'), h('small', { class: 'sesSure' }, kayitta ? '0:00' : sn(g.sure))),
+    h('p', { class: 'hata', role: 'alert', hidden: true })] }
 };
 
-// ---- ses kaydı: yalnız bu cihazda kalır
+// ---- ses kaydı: yalnız bu cihazda kalır. kayit ve calan: o an kaydedilen ya da çalınan alıştırma (a)
 let kayit = null, calan = null, calSaat = 0;
 const sn = x => `${Math.floor(x / 60)}:${String(Math.round(x) % 60).padStart(2, '0')}`;
-const hata = m => { const e = $('odevHata'); if (e) { e.textContent = m; e.hidden = false } };
-async function kaydaBasla() {
+const icinden = (a, s) => $('al' + a)?.querySelector(s);
+async function kaydaBasla(a) {
+  const hata = m => { const e = icinden(a, '.hata'); if (e) { e.textContent = m; e.hidden = false } };
   if (kayit) { if (kayit.r.state === 'recording') kayit.r.stop(); return }
   sus();
   if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) return hata('Этот браузер не умеет записывать звук. Откройте страницу в Chrome или Safari.');
   let akis;
   try { akis = await navigator.mediaDevices.getUserMedia({ audio: true }) } catch (e) { return hata(e.name === 'NotFoundError' ? 'Микрофон не найден. Подключите его и попробуйте ещё раз.' : 'Нет доступа к микрофону. Разрешите его в настройках браузера и попробуйте ещё раз.') }
-  if (D.s !== A[KONUS].s || D.gitti) { akis.getTracks().forEach(x => x.stop()); return }
-  const r = new MediaRecorder(akis), parca = [], bas = Date.now(), t = D.t[KONUS], sure = A[KONUS].sure;
+  if (kayit || D.s !== A[a].s || D.gitti) { akis.getTracks().forEach(x => x.stop()); return }
+  let r; try { r = new MediaRecorder(akis, { audioBitsPerSecond: 48000 }) } catch { r = new MediaRecorder(akis) } // konuşmaya yeter, yer tutmaz
+  const parca = [], bas = Date.now(), t = D.t[a], sure = A[a].sure;
   r.ondataavailable = e => { if (e.data.size) parca.push(e.data) };
   r.onstop = () => {
     clearInterval(kayit.s); kayit = null; akis.getTracks().forEach(x => x.stop());
     const uzun = (Date.now() - bas) / 1000, f = new FileReader();
-    f.onload = () => { t.v = parca.length ? f.result : ''; t.sn = Math.max(1, Math.min(uzun, sure)); kaydet(); if (D.s === A[KONUS].s) govde(KONUS); soyle('Запись готова') };
+    f.onload = () => { t.v = parca.length ? f.result : ''; t.sn = Math.max(1, Math.min(uzun, sure)); kaydet(); SESLI.forEach(x => govde(x)); soyle('Запись готова') };
     f.readAsDataURL(new Blob(parca, { type: r.mimeType }));
   };
-  kayit = { r, s: setInterval(() => { const g = (Date.now() - bas) / 1000; if ($('odevSure')) $('odevSure').textContent = sn(Math.floor(g)); if (g >= sure && r.state === 'recording') r.stop() }, 200) };
-  r.start(); govde(KONUS);
+  kayit = { a, r, s: setInterval(() => { const g = (Date.now() - bas) / 1000, e = icinden(a, '.sesSure'); if (e) e.textContent = sn(Math.floor(g)); if (g >= sure && r.state === 'recording') r.stop() }, 200) };
+  r.start(); SESLI.forEach(x => govde(x));
 }
-function sus() { if (!calan) return; calan.pause(); calan = null; clearInterval(calSaat); if (D.s === A[KONUS].s) govde(KONUS) }
-function cal() {
-  if (calan) return sus();
-  const t = D.t[KONUS]; calan = new Audio(t.v); calan.onended = sus; calan.play().catch(sus); govde(KONUS);
-  calSaat = setInterval(() => { if (!calan || !$('calCubuk')) return; $('calCubuk').style.width = Math.min(100, calan.currentTime / t.sn * 100) + '%'; $('calSure').textContent = `${sn(Math.floor(calan.currentTime))} / ${sn(t.sn)}` }, 100);
+// iPhone uzun data: adresini çalmayabiliyor: kaydı dosya olarak ver
+const dosya = v => { const i = v.indexOf(';base64,'), m = atob(v.slice(i + 8)), d = new Uint8Array(m.length); for (let n = 0; n < m.length; n++) d[n] = m.charCodeAt(n); return URL.createObjectURL(new Blob([d], { type: v.slice(5, i) })) };
+function sus() { if (!calan) return; const a = calan.a; calan.ses.pause(); URL.revokeObjectURL(calan.ses.src); calan = null; clearInterval(calSaat); govde(a) }
+function cal(a) {
+  if (calan) { const b = calan.a; sus(); if (b === a) return }
+  const t = D.t[a], ses = new Audio(dosya(t.v)); calan = { a, ses }; ses.onended = sus; ses.play().catch(sus); govde(a);
+  calSaat = setInterval(() => { const c = icinden(a, '.cb i'); if (!calan || !c) return; c.style.width = Math.min(100, ses.currentTime / t.sn * 100) + '%'; icinden(a, '.cs').textContent = `${sn(Math.floor(ses.currentTime))} / ${sn(t.sn)}` }, 100);
 }
 
 // ---- sayfa
@@ -239,23 +248,23 @@ function ciz() {
   burada.forEach(a => govde(a)); bolumler();
 }
 function bolumler() {
-  const sat = (n, ad, ik) => h('li', { class: ik ? 'bitir' : null }, h('button', { type: 'button', 'aria-current': n === D.s ? 'step' : null, onclick: () => git(n) }, ik ? ikon(ik) : h('i', {}), h('span', {}, ad)));
-  $('bol').replaceChildren(h('p', {}, 'Разделы'), h('ul', {}, BOL.map((b, n) => sat(n, b.ad)), sat(SON, 'Завершить урок', 'bayrak')));
-  $('sayfaNo').replaceChildren(h('button', { type: 'button', 'aria-label': 'Предыдущий раздел', disabled: D.s === 0, onclick: () => git(D.s - 1) }, ikon('sol')), h('span', {}, D.s === SON ? 'Завершить урок' : `${D.s + 1} из ${SON}`), h('button', { type: 'button', 'aria-label': D.s === SON - 1 ? 'Завершить урок' : 'Следующий раздел', disabled: D.s === SON, onclick: () => git(D.s + 1) }, ikon('sag')));
+  const sat = (n, ad, ik) => h('li', { class: ik ? 'bitir' : null }, h('button', { type: 'button', 'data-s': n, 'aria-current': n === D.s ? 'step' : null, onclick: () => git(n) }, ik ? ikon(ik) : h('i', {}), h('span', {}, ad)));
+  $('bol').replaceChildren(h('p', {}, 'Разделы'), h('ul', {}, SIRA.map(n => sat(n, BOL[n].ad)), sat(SON, 'Завершить урок', 'bayrak')));
+  $('sayfaNo').replaceChildren(h('button', { type: 'button', 'aria-label': 'Предыдущий раздел', disabled: D.s === SIRA[0], onclick: () => git(komsu(-1)) }, ikon('sol')), h('span', {}, D.s === SON ? 'Завершить урок' : `${SIRA.indexOf(D.s) + 1} из ${SON}`), h('button', { type: 'button', 'aria-label': D.s === SIRA.at(-1) ? 'Завершить урок' : 'Следующий раздел', disabled: D.s === SON, onclick: () => git(komsu(1)) }, ikon('sag')));
 }
 function git(s) {
   if (kayit?.r.state === 'recording') kayit.r.stop(); sus(); secili = hedef = null; D.s = s; kaydet(); ciz(); $('odevBaslik').focus({ preventScroll: true });
   const y = $('ders').getBoundingClientRect().top; if (y < 0 || y > innerHeight * .7) $('ders').scrollIntoView({ behavior: sakin ? 'auto' : 'smooth', block: 'start' });
 }
 function bitir() {
-  const oto = A.map((g, a) => a).filter(a => A[a].k), top = oto.reduce((x, a) => x + A[a].k.length, 0), puan = oto.reduce((x, a) => x + A[a].k.filter((_, i) => dogru(a, i)).length, 0), eksik = A.map((g, a) => a).filter(a => !tamam(a));
+  const oto = A.map((g, a) => a).filter(a => A[a].k), top = oto.reduce((x, a) => x + A[a].k.length, 0), puan = oto.reduce((x, a) => x + A[a].k.filter((_, i) => dogru(a, i)).length, 0), eksik = A.map((g, a) => a).filter(a => !tamam(a)).sort((x, y) => SIRA.indexOf(A[x].s) - SIRA.indexOf(A[y].s) || x - y);
   const demo = h('p', { class: 'demo' }, h('b', {}, 'Это демонстрация.'), D.gitti ? ' Урок никуда не ушёл, ответы остались на этом устройстве.' : ' Урок никуда не отправляется, ответы остаются на этом устройстве.');
   return [h('div', { class: 'bt' }, h('p', { class: 'dersAd', lang: 'tr' }, S.ad),
     h('div', { class: 'durum2' + (D.gitti ? ' bekliyor' : ''), role: 'status' }, h('p', { class: 'db' }, D.gitti ? 'Урок ожидает проверки' : 'Урок не завершён'), h('p', {}, D.gitti ? 'Урок отправлен куратору. Когда он закончит проверку, придёт уведомление.' : 'Завершить урок и отправить его куратору на проверку?'),
       !D.gitti && dugme('Отправить на проверку', { id: 'odevGonder', class: 'dg buyuk', onclick: () => { D.gitti = true; kaydet(); ciz(); $('odevBaslik').focus({ preventScroll: true }) } }), demo),
-    h('div', { class: 'ist' }, h('p', { class: 'ib' }, 'Статистика ученика'), h('div', { class: 'ip' }, h('span', { 'aria-hidden': 'true' }, '💪'), h('div', {}, h('p', {}, 'Общий балл'), h('p', { class: 'puan' }, String(puan), h('small', {}, ` / ${top}`)))), h('div', { class: 'cub' }, h('i', { style: `width:${puan / top * 100}%` })), h('p', { class: 'kr' }, 'Письменный ответ и запись голоса оценит куратор.')),
+    h('div', { class: 'ist' }, h('p', { class: 'ib' }, 'Статистика ученика'), h('div', { class: 'ip' }, h('span', { 'aria-hidden': 'true' }, '💪'), h('div', {}, h('p', {}, 'Общий балл'), h('p', { class: 'puan' }, String(puan), h('small', {}, ` / ${top}`)))), h('div', { class: 'cub' }, h('i', { style: `width:${puan / top * 100}%` })), h('p', { class: 'kr' }, 'Письменный ответ и записи голоса оценит куратор.')),
     !D.gitti && eksik.length > 0 && h('p', { class: 'eks' }, 'Не закончено: ', eksik.flatMap((a, n) => [n ? ', ' : '', h('button', { type: 'button', onclick: () => { git(A[a].s); $('al' + a).scrollIntoView({ block: 'center' }) } }, `${BOL[A[a].s].ad.replace(/^\S+ /, '')} ${A[a].no}`)])),
-    D.gitti && dugme('Начать заново', { class: 'dg gri2', onclick: () => { D = bos(); git(0) } }))];
+    D.gitti && dugme('Начать заново', { class: 'dg gri2', onclick: () => { D = bos(); git(SIRA[0]) } }))];
 }
 
 // ---- sürükleme: fare ve parmak. 8 pikselden az oynarsa dokunma sayılır

@@ -45,7 +45,7 @@ const bitisik = (a, b) => b && a.video === b.video && b.bas - a.son < 1.6; // ik
 const simdiki = (n, t) => { let c = null; for (const x of C) if (x.p === n && x.b <= t) c = x; return c || C.find(x => x.p === n) };
 // oynatıcıyı bölüm n, saniye t noktasına götür; cal: oradan çalmaya başla
 function konumla(n, t, cal) {
-  const v = P[n].video; bolum = n;
+  const v = P[n].video; bolum = n; bakis = t; durak = null;
   if (v !== yuklu) { yuklu = v; altyaziBakildi = false; gecis = cal; cal ? pl.loadVideoById({ videoId: v, startSeconds: t }) : pl.cueVideoById({ videoId: v, startSeconds: t }); return }
   pl.seekTo(t, true); if (cal) pl.playVideo();
 }
@@ -128,19 +128,23 @@ function cizKagit(oynat, oran = 1) {
 // Videonun altı: sahne konuştukça cümlenin kelimeleri buraya dökülür, sağdaki gibi renkli parçaları ve çevirisiyle;
 // altına cümlenin anlamı gelir. Yeni cümlede öncekiler küçülüp yukarı kayar. Yeni bölümde baştan başlar.
 // Kelimeler cümledeki sırasıyla değil, önce ana kelimeler sonra alfabe sırasıyla durur: cümlenin kendisini YouTube'un altyazısı gösterir
-let dokundu = false;                        // kullanıcı daha hiçbir şeye basmadıysa alan boş
+let dokundu = false;                        // kullanıcı daha hiçbir şeye basmadıysa alanda yalnız örnek cümle durur
 let akisP = -1, akisC = -1, akisS = -1;     // gösterilen bölüm, en ileri cümle, seçili cümle
 const bolumAd = n => { $('bolumAd').textContent = n < 0 ? 'Выбери часть сцены' : P[n].ad };
 function cizBolumler() {
-  if (FR) { $('nolar').remove(); $('akis').remove(); return } // fragmanda cümlelerin zamanı yok
+  if (FR) { // fragmanda cümlelerin zamanı yok: kelimeler akmaz, hepsi hazır durur
+    $('nolar').remove(); $('akis').classList.add('sabit'); $('akis').replaceChildren(h('li', { class: 'bos' }, 'Слова из названия и описания:'), ...C.map(c => { const e = blok(c); e.className = 'simdi'; return e })); return
+  }
   if (P.length > 1) { $('nolar').replaceChildren(...P.map(p => h('button', { type: 'button', 'data-p': p.n, title: p.ad, 'aria-label': `Часть ${p.n + 1}: ${p.ad}`, onclick: () => bolumdenOynat(p.n) }, h('i', {}, String(p.n + 1)), h('span', {}, p.ad))), h('p', { id: 'bolumAd' })); bolumAd(-1) } else $('nolar').remove();
-  $('akis').replaceChildren(h('li', { class: 'bos' }, 'Включи сцену, и слова посыплются сюда.'));
+  $('akis').replaceChildren(h('li', { class: 'bos' }, 'Включи сцену, и слова посыплются сюда. Вот так:'));
   $('akis').addEventListener('scroll', e => e.currentTarget.classList.toggle('kaymis', e.currentTarget.scrollTop > 4), { passive: true });
 }
 const blok = c => h('li', { 'data-c': c.c }, h('div', { class: 'dokum' }, c.l.map(k => h('button', { type: 'button', 'data-j': k.j, onclick: () => sec(k.j) }, h('b', { lang: 'tr' }, k.p.map(([harf, tur]) => h('span', { class: tur }, harf))), h('small', {}, k.ru)))), h('button', { class: 'akisM', type: 'button', onclick: () => cumleAc(c) }, c.m));
+// sahne başlamadan: sağda açık duran cümle burada da görünür, alanın ne işe yaradığı belli olsun
+function ornek() { if (FR || dokundu) return; const e = blok(C[W[i].c]); e.removeAttribute('data-c'); e.className = 'simdi'; $('akis').append(e); boyutla(e) }
 // seçili cümlenin kelimeleri alana sığdığı kadar büyük: az kelime kocaman, uzun cümle küçük
 function boyutla(e) {
-  const a = $('akis'), yer = dar.matches ? Math.max(a.clientHeight - 40, 190) : a.clientHeight - 54;
+  const a = $('akis'), yer = dar.matches ? Math.max(a.clientHeight - 40, 190) : a.clientHeight - 54 - (dokundu ? 0 : e.offsetTop);
   for (const k of [50, 44, 39, 34, 30, 26, 23, 20, 18]) { e.style.setProperty('--kb', k + 'px'); if (e.offsetHeight <= yer && [...e.querySelectorAll('b')].every(b => b.offsetHeight < k * 1.7)) break }
 }
 // kelimeler sırayla yukarıdan düşer, hepsi cümle bitmeden yerine oturur; en son anlamı belirir
@@ -150,7 +154,9 @@ function dok(e, c) {
   e.lastChild.animate([{ opacity: 0, transform: 'translateY(-10px)' }, { opacity: 1, transform: 'none' }], { duration: 320, delay: t.length * ara + 180, easing: 'ease-out', fill: 'backwards' });
 }
 function cizAkis() {
-  const a = $('akis'); if (!a || !dokundu) return;
+  const a = $('akis');
+  if (FR) { for (const x of a.querySelectorAll('[data-j]')) x.setAttribute('aria-current', +x.dataset.j === i); return }
+  if (!dokundu) return;
   const c = i < 0 || disarida ? null : C[W[i].c], p = c ? c.p : bolum;
   $('ilk').classList.toggle('akiyor', !!c);
   if (p !== akisP) { akisP = p; akisC = akisS = -1; a.replaceChildren(); a.scrollTop = 0; if ($('bolumAd')) bolumAd(p) }
@@ -230,9 +236,11 @@ function bastan() { disarida = false; bitti = false; durdugu = null; dinleme = n
 function don() { disarida = false; if (oynuyor) { konumla(bolum, kaldi, true); kapat() } else oynat() }
 const ilerlet = t => { $('ilerleme').style.width = Math.max(0, Math.min(1, (ONCE[bolum] + Math.max(0, Math.min(t, P[bolum].son) - P[bolum].bas)) / TOPLAM)) * 100 + '%' };
 
+let bakis = 0; // son bakılan an
 function tik() {
   const t = pl.getCurrentTime?.() || 0;
   if (!oynuyor || gecis || (t <= 1 && P[bolum].bas > 1)) return; // reklam ya da yükleme
+  const once = t - bakis < 1.6 ? bakis : t; bakis = t;
   if (dinleme) { if (t >= dinleme[1]) pl.pauseVideo(); return }
   if (FR) { kaldi = t; ilerlet(t); return }
   const d = disi(t);
@@ -241,8 +249,10 @@ function tik() {
   if (P[bolum].video !== yuklu || t < P[bolum].bas - 2 || t > P[bolum].son + 1.5) bolum = neresi(t).n; // kullanıcı YouTube çubuğundan başka bölüme atladı
   const p = P[bolum], ileri = P[bolum + 1];
   kaldi = t; ilerlet(t);
+  if (durak) { if (Math.abs(t - durak.s) < 1.5) return; durak = null } // durması istendi, YouTube daha durmadı: sıradaki cümle erken belirmesin
   if (ayar.oto) {
-    let c = null; for (const x of C) if (x.p === bolum && t >= x.s && t < x.s + .9) c = x;
+    // son bakıştan beri biten cümle: atlanan yerde bir önceki cümleye takılmaz, tarayıcı geç baksa da kaçmaz
+    let c = C.find(x => x.p === bolum && x.s > once && x.s <= t && x !== durdugu) || null;
     const son = C.findLast(x => x.p === bolum); if (!c && t >= p.son && durdugu !== son) c = son; // yavaş cihazda son cümlenin sonu kaçarsa
     if (c && c !== durdugu) { durdugu = c; durak = c; if (c === C.at(-1)) bitti = true; pl.pauseVideo(); return }
   }
@@ -264,7 +274,7 @@ function duruncaSec() {
 }
 function durumDegisti({ data }) {
   if (data === 1) {
-    gecis = false; oynuyor = true; clearInterval(saat); saat = setInterval(tik, 80); altyaziAc();
+    gecis = false; oynuyor = true; kusur(); clearInterval(saat); saat = setInterval(tik, 80); altyaziAc();
     if (!dinleme) { basladi = izlendi = true; kapat() }
   }
   if (data === 2 || data === 0) {
@@ -287,11 +297,18 @@ function altyaziAc() {
 }
 const hiz = () => { if (hazir) pl.setPlaybackRate?.(ayar.yavas ? .75 : 1) };
 
+// YouTube açılmadıysa ya da hata verdiyse sayfa takılmasın: açıklamalar videosuz da okunur, düğme yeniden dener
+const kusur = m => { $('kusur').textContent = m || ''; $('kusur').hidden = !m };
+setTimeout(() => { if (!hazir) kusur('YouTube пока не открылся. Слова сцены можно разбирать и без видео.') }, 12000);
+function hata() {
+  kusur('YouTube сейчас не показывает это видео. Нажми ещё раз или разбирай слова без него.');
+  yuklu = ''; gecis = oynuyor = atla = false; dinleme = null; clearInterval(saat); ac(); dugme();
+}
 window.onYouTubeIframeAPIReady = () => {
   pl = new YT.Player('video', { host: 'https://www.youtube-nocookie.com', width: '100%', height: '100%', videoId: P[0].video,
     playerVars: { start: Math.floor(P[0].bas), cc_load_policy: 1, cc_lang_pref: 'tr', hl: 'ru', rel: 0, playsinline: 1, fs: 0, iv_load_policy: 3, origin: location.origin },
-    events: { onReady: () => { hazir = true; hiz(); dugme(); if (P[bolum].video !== yuklu) konumla(bolum, kaldi, false); for (const b of hepsi('.dinle')) b.disabled = false }, onStateChange: durumDegisti,
-      onError: () => { $('kusur').textContent = 'YouTube сейчас не показывает это видео. Слова сцены можно открыть и без него.'; $('kusur').hidden = false } } });
+    events: { onReady: () => { hazir = true; kusur(); hiz(); dugme(); if (P[bolum].video !== yuklu) konumla(bolum, kaldi, false); for (const b of hepsi('.dinle')) b.disabled = false }, onStateChange: durumDegisti,
+      onError: hata } });
 };
 
 // telefonda uzun kelime listesi kapalı başlar
@@ -363,7 +380,7 @@ cizBolumler();
 const adres = () => { let w = ''; try { w = decodeURIComponent(location.hash.slice(1)) } catch { } return bul(w) };
 addEventListener('hashchange', () => { const n = adres(); if (n >= 0) { sec(n); kaydir($('sahne')) } });
 document.fonts.load(YAZI, 'ığşçöüİâ' + K.map(k => k.w).join('')).finally(() => {
-  const n = adres(); cizCanli(); ac(); dugme(); yeniSoru();
+  const n = adres(); cizCanli(); ac(); ornek(); dugme(); yeniSoru();
   if (n < 0) return;
   sec(n);
   // yazı tipi ve resimler yüklenirken yer kayıyor: kullanıcı elini sürmedikçe sahneye yeniden hizala

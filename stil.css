@@ -143,7 +143,7 @@ a{color:inherit}img{display:block}
 /* akış: konuştukça kelimeler dökülür */
 .akis{position:relative;flex:1;min-height:0;margin-top:14px;overflow-y:auto;scrollbar-width:none}.akis::-webkit-scrollbar{display:none}.akis.kaymis{-webkit-mask:linear-gradient(#0000,#000 34px);mask:linear-gradient(#0000,#000 34px)}
 .akis li{padding-bottom:12px}.akis li:last-child{padding-bottom:0}
-.akis .bos{font-size:clamp(24px,2.2vw,34px);line-height:1.12;font-weight:700;letter-spacing:-.045em;max-width:17ch;padding-top:6px}
+.akis .bos{font-size:clamp(20px,1.7vw,26px);line-height:1.16;font-weight:700;letter-spacing:-.04em;padding:4px 0 12px}.akis.sabit{--kb:34px}.akis.sabit li{padding-bottom:20px}.akis.sabit .bos{padding-bottom:10px}
 .dokum{display:flex;flex-wrap:wrap;gap:6px}
 .dokum button{display:flex;flex-direction:column;align-items:flex-start;max-width:100%;padding:2px calc(var(--kb,26px)*.36) 8px;background:#fff;box-shadow:inset 0 0 0 1.5px var(--bejC);text-align:start}
 .dokum b{font-weight:800;font-size:var(--kb,26px);line-height:1.14;letter-spacing:-.045em;white-space:pre-wrap;overflow-wrap:anywhere}.dokum b span{color:var(--r)}
