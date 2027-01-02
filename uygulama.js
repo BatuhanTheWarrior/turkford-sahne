@@ -147,9 +147,10 @@ function boyutla(e) {
   const a = $('akis'), yer = dar.matches ? Math.max(a.clientHeight - 40, 190) : a.clientHeight - 54 - (dokundu ? 0 : e.offsetTop);
   for (const k of [50, 44, 39, 34, 30, 26, 23, 20, 18]) { e.style.setProperty('--kb', k + 'px'); if (e.offsetHeight <= yer && [...e.querySelectorAll('b')].every(b => b.offsetHeight < k * 1.7)) break }
 }
-// kelimeler sırayla yukarıdan düşer, hepsi cümle bitmeden yerine oturur; en son anlamı belirir
-function dok(e, c) {
-  const t = [...e.querySelectorAll('[data-j]')], ara = Math.min(130, (c.s - c.b) * 550 / t.length);
+// cümlenin kelimeleri hep birlikte, hızlıca dökülür; en son anlamı belirir. Yavaş yavaş tek tek düşmesinler:
+// kelimeler söylenme sırasında değil (bkz. blok), tek tek düşünce yanlış sıra duyuluyormuş gibi oluyor
+function dok(e) {
+  const t = [...e.querySelectorAll('[data-j]')], ara = Math.min(40, 260 / t.length);
   t.forEach((x, n) => x.animate([{ opacity: 0, transform: `translateY(-44px) rotate(${n % 2 ? 7 : -7}deg)` }, { opacity: 1, offset: .35 }, { opacity: 1, transform: 'translateY(5px)', offset: .74 }, { opacity: 1, transform: 'none' }], { duration: 480, delay: n * ara, easing: 'ease-out', fill: 'backwards' }));
   e.lastChild.animate([{ opacity: 0, transform: 'translateY(-10px)' }, { opacity: 1, transform: 'none' }], { duration: 320, delay: t.length * ara + 180, easing: 'ease-out', fill: 'backwards' });
 }
@@ -170,7 +171,7 @@ function cizAkis() {
   const e = a.querySelector('.simdi'), ust = e.offsetTop, alt = ust + e.offsetHeight, boy = a.clientHeight;
   if (a.scrollHeight > boy + 1) a.scrollTop = e === a.lastChild ? Math.min(ust, alt - boy) : Math.max(0, Math.min(ust - 46, alt - boy * .5));
   for (const [x, y] of once) { const f = y - x.getBoundingClientRect().top; if (Math.abs(f) > 1) x.animate([{ transform: `translateY(${f}px)` }, { transform: 'none' }], { duration: 360, easing: 'cubic-bezier(.2,.8,.2,1)' }) }
-  if (yeni && !sakin) dok(yeni, c);
+  if (yeni && !sakin) dok(yeni);
 }
 function isaretle() {
   for (const x of hepsi('#nolar [data-p]')) x.setAttribute('aria-current', dokundu && !disarida && +x.dataset.p === bolum);
@@ -293,7 +294,9 @@ function durumDegisti({ data }) {
 let altyaziBakildi = false;
 function altyaziAc() {
   if (altyaziBakildi || FR) return; altyaziBakildi = true; hiz(); // yeni videoda hız da sıfırlanıyor
-  for (const ms of [300, 1600]) setTimeout(() => { try { if (pl.getOption?.('captions', 'track')?.languageCode) return; pl.loadModule?.('captions'); pl.setOption?.('captions', 'track', { languageCode: 'tr' }) } catch { } }, ms);
+  // cümlenin sırasını altyazı gösteriyor: rahat okunsun diye büyüt (küçük oynatıcıda en büyük boy)
+  const boy = document.querySelector('.ekran').offsetWidth < 620 ? 3 : 2;
+  for (const ms of [300, 1600, 3200]) setTimeout(() => { try { if (!pl.getOption?.('captions', 'track')?.languageCode) { pl.loadModule?.('captions'); pl.setOption?.('captions', 'track', { languageCode: 'tr' }) } pl.setOption?.('captions', 'fontSize', boy) } catch { } }, ms);
 }
 const hiz = () => { if (hazir) pl.setPlaybackRate?.(ayar.yavas ? .75 : 1) };
 

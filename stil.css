@@ -332,7 +332,7 @@ footer{padding:32px var(--kenar) 42px;background:var(--lac);color:#dfe8fb;font-s
   body{font-size:19px}.baska span,.ses{font-size:18px}.akisM{font-size:22px}.nolar i{width:30px;height:30px}.cumle .mana{font-size:22.5px}.yapi{font-size:18.5px}
   .anlam{font-size:20px}.anlam small,.kim,.kagit h3{font-size:17px}.neden{font-size:20px}.baska b{font-size:22px}.iki0 .ozet{font-size:21px}.slovo .acik{font-size:19px}
 }
-@media(min-width:941px) and (max-width:1420px){.not{font-size:16px}}
+@media(min-width:941px) and (max-width:1420px){.not{font-size:16px}}@media(min-width:941px) and (max-width:1239px){.sirasi{display:none}}
 @media(min-width:941px) and (max-width:1179px){.salon{--oran:.47;--sabit:170px}.ustSira{flex-direction:column;gap:12px}.film{width:min(100%,calc((var(--fh) - 24px)*16/9))}.nolar{flex:none;flex-flow:row wrap;align-items:center;gap:6px}.nolar button{flex:none;width:36px;min-height:36px;padding:0;justify-content:center}.nolar span{display:none}.nolar i{width:36px;height:36px;background:none;color:inherit;font-size:16.5px}.nolar [aria-current=true]{background:var(--lac);color:#fff}.nolar p{display:block;flex:1 1 160px;padding-left:8px;font-size:18px;line-height:1.2;font-weight:700;letter-spacing:-.035em}}
 @media(min-width:941px){.canli .mana{display:none}} /* oynarken cümlenin anlamı videonun altında akıyor */
 @media(prefers-reduced-motion:reduce){*{transition:none!important}html{scroll-behavior:auto}}
